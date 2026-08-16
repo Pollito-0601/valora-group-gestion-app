@@ -16,13 +16,23 @@ Agilizar la gestión de Valora Group mediante una aplicación independiente que 
 
 ---
 
-## Tecnologias previstas (Propuestas)
-- C# + .NET 10
-    - Blazor para interfaz.
-    - .NET MAUI Blazor Hybrid para Windows y Android.
-    - Blazor Web App para la aplicación web.
-    - ASP.NET Core para backend/API.
-    - PostgreSQL para base de datos.
+## Ruta recomendada (práctica para el stack actual)
+
+### Opción 1 (recomendada)
+
+Backend Java + Web + Android nativo + Windows como app web empaquetada.
+
+- **Backend/API:** Java con Spring Boot.
+- **Base de datos:** MySQL 8.
+- **Web frontend:** Astro (SSR/static) o HTML/CSS/JS simple al inicio.
+- **Android:** Java nativo consumiendo API REST.
+- **Windows:** empaquetar la web con Tauri o Electron.
+
+### Ventajas
+
+- Aprovecha Java al máximo.
+- Permite trabajar una arquitectura profesional con API central y múltiples clientes.
+- Facilita sacar un MVP rápido y mejorar cada plataforma de forma incremental.
 
 ---
 
