@@ -231,3 +231,12 @@ La arquitectura deberá procurar:
 - Facilidad de mantenimiento.
 - Posibilidad de ampliar el sistema en el futuro.
 - Protección de la información y control de acceso.
+
+## Buenas prácticas desde el inicio
+
+- Usar DTOs y no exponer entidades directamente.
+- Versionar la API con prefijos como `/api/v1/...`.
+- Implementar manejo global de errores (`@ControllerAdvice`).
+- Gestionar variables sensibles con `.env` o secret manager.
+- Mantener flujo de trabajo con ramas y PRs.
+- Mantener README actualizado con pasos para ejecutar el proyecto.
