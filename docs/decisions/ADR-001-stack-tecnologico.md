@@ -10,100 +10,83 @@ Aceptado
 
 ## Contexto
 
-El proyecto debe entregar en un periodo de 4 meses un MVP funcional para Windows, Android y web.
+El proyecto debe entregar un MVP funcional para Windows, Android y web con una arquitectura cliente-servidor y una API central.
 
-La aplicación utilizará un backend y una base de datos central para mantener la misma información entre las tres plataformas. También debe facilitar el mantenimiento, la reutilización de código y el crecimiento futuro sin agregar complejidad innecesaria.
+Se prioriza una ruta práctica que aproveche Java en backend y Android, permita un arranque rápido en web y facilite empaquetar la experiencia para escritorio.
 
-El sistema está dirigido inicialmente a un máximo de 4 usuarios conectados al mismo tiempo, por lo que no requiere tecnologías orientadas a una carga elevada ni una arquitectura distribuida.
-
-Esta decisión define únicamente las tecnologías principales. La estructura de la solución, la autenticación, el acceso detallado a PostgreSQL y la forma de compartir componentes se definirán en decisiones posteriores.
+La decisión define el stack principal para iniciar el MVP y organizar las primeras fases de desarrollo.
 
 ## Opciones consideradas
 
-### Opción 1 — C# y .NET para todas las plataformas
+### Opción 1 — Backend Java + Web + Android nativo + Windows empaquetado
 
-Utilizar C# y .NET 10 como base común, ASP.NET Core para el backend y la API, Blazor Web App para la interfaz web, .NET MAUI Blazor Hybrid para Windows y Android, y PostgreSQL como base de datos.
-
-La estrategia de renderizado de Blazor y la forma de compartir componentes entre plataformas se definirán en una decisión posterior.
+Utilizar Spring Boot para backend/API, MySQL 8 como base de datos, Astro (o frontend simple) para web, Android nativo en Java consumiendo REST y empaquetar web en Windows con Tauri o Electron.
 
 **Ventajas:**
 
-- Permite utilizar C# en la mayor parte de la solución.
-- Facilita compartir componentes y lógica entre Windows, Android y web.
-- Reduce la cantidad de tecnologías que deben aprenderse y mantenerse.
-- ASP.NET Core permite crear el backend y la API central requeridos.
-- .NET 10 es una versión con soporte de largo plazo.
-- PostgreSQL es una base de datos estable y adecuada para las necesidades del MVP.
+- Aprovecha Java al máximo.
+- Permite una arquitectura profesional con API central y múltiples clientes.
+- Facilita sacar un MVP rápido y mejorar UX por plataforma.
 
 **Desventajas:**
 
-- .NET MAUI requiere configurar y probar cada plataforma de forma independiente.
-- Algunas funciones de Windows y Android podrán necesitar código específico para cada plataforma.
-- Blazor Hybrid depende del componente WebView disponible en cada dispositivo.
+- Requiere mantener más de un cliente (web y Android).
+- Windows depende inicialmente de una app web empaquetada.
 
-### Opción 2 — Tecnologías diferentes para web y aplicaciones nativas
+### Opción 2 — Stack único C#/.NET en todas las plataformas
 
-Utilizar ASP.NET Core para el backend, un framework JavaScript para web y tecnologías nativas diferentes para Windows y Android.
+Usar .NET para backend, web y clientes de escritorio/móvil.
 
 **Ventajas:**
 
-- Permite elegir herramientas especializadas para cada plataforma.
-- Ofrece acceso directo a todas las funciones nativas de cada sistema.
+- Menor diversidad de tecnologías.
+- Posible mayor reutilización de componentes UI.
 
 **Desventajas:**
 
-- Aumenta la cantidad de lenguajes, herramientas y proyectos que deben mantenerse.
-- Reduce la reutilización de interfaz y lógica entre plataformas.
-- Aumenta el tiempo necesario para desarrollar y probar el MVP.
-- Representa un riesgo mayor para el plazo de 4 meses.
+- Menor alineación con enfoque Java/Android del equipo actual.
+- Mayor riesgo de curva de aprendizaje en esta etapa.
 
-### Opción 3 — Aplicación web instalable para todas las plataformas
+### Opción 3 — Solo web para todas las plataformas
 
-Desarrollar únicamente una aplicación web adaptable e instalarla como PWA en Windows y Android.
+Construir únicamente la web y usarla en todas las plataformas.
 
 **Ventajas:**
 
-- Requiere una sola aplicación de interfaz.
-- Simplifica el desarrollo y la publicación inicial.
+- Menor complejidad inicial.
+- Salida rápida.
 
 **Desventajas:**
 
-- No ofrece una aplicación nativa o híbrida independiente para Windows y Android.
-- Puede tener limitaciones de integración con funciones del dispositivo.
-- No cumple completamente el objetivo actual de generar aplicaciones para las plataformas contempladas.
+- Menor capacidad para una app Android nativa.
+- No cubre completamente el objetivo de app por plataforma.
 
 ## Decisión
 
-Se elige la opción 1.
+Se elige la **Opción 1**.
 
-El stack tecnológico principal estará compuesto por:
+El stack principal será:
 
-- C#.
-- .NET 10.
-- ASP.NET Core para el backend y la API.
-- Blazor Web App para la aplicación web.
-- .NET MAUI Blazor Hybrid para las aplicaciones de Windows y Android.
-- PostgreSQL como base de datos central.
-
-Esta combinación se considera la más adecuada porque permite mantener un stack común, reutilizar código entre las tres plataformas y reducir el tiempo de desarrollo y mantenimiento del MVP.
-
-La elección no obliga a compartir todo el código. Las funciones específicas de Windows o Android podrán mantenerse en sus respectivos proyectos cuando sea necesario.
-
-La herramienta concreta de acceso a PostgreSQL y la estrategia de persistencia se definirán en un ADR posterior.
+- Backend/API: Java + Spring Boot.
+- Seguridad: Spring Security + JWT.
+- Persistencia: Spring Data JPA (Hibernate) + Bean Validation.
+- Documentación de API: OpenAPI/Swagger.
+- Base de datos: MySQL 8 con migraciones Flyway.
+- Web: Astro (o frontend simple al inicio).
+- Android: Java nativo + Retrofit/OkHttp.
+- Windows: app web empaquetada con Tauri o Electron.
+- Infra: Docker para API + MySQL y GitHub Actions para CI/CD.
 
 ## Consecuencias
 
 ### Positivas
 
-- La mayor parte del sistema podrá desarrollarse con C# y .NET.
-- Se podrá reutilizar parte de la interfaz y la lógica entre web, Windows y Android.
-- El backend y la base de datos serán comunes para todas las plataformas.
-- Se reduce la cantidad de tecnologías y dependencias principales del proyecto.
-- El stack permite continuar ampliando el sistema después del MVP.
+- El backend y Android comparten el mismo lenguaje base (Java).
+- Se mantiene una API central para sincronización entre plataformas.
+- Permite entregar MVP incremental por fases.
 
 ### Negativas
 
-- Será necesario instalar y mantener las cargas de trabajo de .NET MAUI.
-- Windows y Android deberán probarse desde las primeras etapas del proyecto.
-- Podrán existir diferencias visuales o de comportamiento entre la web y las aplicaciones híbridas.
-- Algunas funciones específicas de los dispositivos no podrán compartirse completamente.
+- Aumenta la coordinación entre múltiples clientes.
+- Requiere definir y cuidar manejo de token/sesión en cada plataforma.
+- El empaquetado desktop depende del frontend web.
