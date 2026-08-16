@@ -8,9 +8,11 @@ Definir la información que deberá almacenar el sistema y las relaciones princi
 
 ## Motor propuesto
 
-- PostgreSQL.
+- MySQL 8.
 
 La elección todavía se considera provisional hasta ser aprobada mediante una decisión técnica.
+
+Migraciones recomendadas: Flyway (o Liquibase).
 
 ---
 
@@ -246,13 +248,13 @@ Las columnas principales de cada tabla se encuentran representadas en el diagram
 
 ### Tipos de datos
 
-Se utilizarán inicialmente los siguientes tipos de datos en PostgreSQL:
+Se utilizarán inicialmente los siguientes tipos de datos en MySQL:
 
-- **UUID:** identificadores principales y claves foráneas.
+- **UUID:** identificadores principales y claves foráneas (almacenados como `CHAR(36)` o `BINARY(16)` según la estrategia adoptada).
 - **VARCHAR:** nombres, correos, teléfonos, estados, puestos y otros textos cortos.
 - **TEXT:** descripciones o contenido de longitud variable.
 - **DATE:** fechas relacionadas con proyectos y empleados.
-- **TIMESTAMPTZ:** fechas de creación, actualización, asignación, expiración de acceso y cambios del historial.
+- **DATETIME/TIMESTAMP:** fechas de creación, actualización, asignación, expiración de acceso y cambios del historial.
 - **SMALLINT:** porcentaje de progreso de los proyectos.
 
 El porcentaje de progreso deberá mantenerse dentro del rango de **0 a 100**.

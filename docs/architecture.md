@@ -18,6 +18,23 @@ Android ─────┼──> Backend / API ───> Base de datos
 Web ─────────┘
 ```
 
+### Componentes sugeridos
+
+1. **API central (Spring Boot)**
+   - Autenticación con JWT.
+   - CRUD de entidades principales.
+   - Reglas de negocio en el servidor.
+2. **Base de datos central (MySQL 8)**
+   - Modelo relacional normalizado.
+   - Migraciones con Flyway o Liquibase.
+3. **Clientes**
+   - Web con Astro.
+   - Android nativo en Java (Retrofit/OkHttp).
+   - Windows empaquetando la web con Tauri o Electron.
+4. **Infraestructura**
+   - Docker para API + MySQL.
+   - GitHub Actions para CI/CD.
+
 ---
 
 ## Capas principales
@@ -99,12 +116,14 @@ Las tecnologías aún no se consideran decisiones definitivas.
 
 Actualmente se contemplan:
 
-- C#.
-- .NET 10.
-- ASP.NET Core.
-- Blazor.
-- .NET MAUI Blazor Hybrid.
-- PostgreSQL.
+- Java 21 + Spring Boot.
+- Spring Security + JWT.
+- Spring Data JPA (Hibernate) + Bean Validation.
+- OpenAPI/Swagger para documentación de API.
+- MySQL 8 + Flyway.
+- Astro para frontend web.
+- Android nativo en Java con Retrofit/OkHttp.
+- Tauri o Electron para aplicación de Windows.
 
 Las decisiones tecnológicas importantes deberán ser evaluadas y documentadas mediante ADR cuando sea necesario.
 
