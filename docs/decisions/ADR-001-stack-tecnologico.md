@@ -2,11 +2,15 @@
 
 ## Estado
 
-Aceptado
+Reemplazado
 
 ## Fecha
 
 11/08/2026
+
+## Reemplazado por
+
+[ADR-002: Justificación del cambio de stack tecnológico](ADR-002-justificacion-cambio-stack.md).
 
 ## Contexto
 

@@ -15,17 +15,17 @@
 
 - Pantalla de login.
 - Listado + alta/edición/baja de 1-2 módulos clave.
-- Consumo de API desde Astro (o frontend inicial simple).
+- Consumo de API desde Astro con CSS.
 
 ### Fase 3 — Android MVP
 
 - Login.
 - Consultar y registrar datos esenciales.
-- Cliente Android en Java con Retrofit/OkHttp.
+- Cliente Android desarrollado con Android SDK y conectado a la API REST.
 
 ### Fase 4 — Windows
 
-- Empaquetar la versión web con Tauri o Electron.
+- Empaquetar la versión web con Electron.
 - Validar autenticación, navegación y operaciones clave.
 
 ### Fase 5 — Calidad

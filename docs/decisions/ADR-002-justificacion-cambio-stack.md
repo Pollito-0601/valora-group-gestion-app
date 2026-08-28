@@ -14,13 +14,13 @@ El proyecto necesita avanzar hacia un MVP funcional sin frenar el ritmo por una 
 
 La experiencia técnica disponible hoy se concentra en Java, conocimiento inicial de Astro y CSS, y aprendizaje activo de MySQL. Por este motivo, se prioriza un stack alineado con estas capacidades para reducir riesgo de retrasos y mantener foco en entregar valor.
 
-Esta decisión no busca cerrar definitivamente el stack, sino elegir una ruta práctica para la etapa actual del proyecto.
+Esta decisión establece el stack principal para el MVP.
 
 ## Opciones consideradas
 
 ### Opción 1 — Mantener el stack alineado con habilidades actuales
 
-Continuar con Java (Spring Boot), Astro para web, MySQL como base de datos y clientes por plataforma según lo ya documentado.
+Utilizar Java con Spring Boot para el backend y la API, MySQL 8 como base de datos, Astro con CSS para la web, Electron para Windows y Android SDK para Android.
 
 **Ventajas:**
 - Menor curva de aprendizaje inmediata.
@@ -48,6 +48,14 @@ Migrar a tecnologías menos dominadas en esta etapa.
 
 Se elige la **Opción 1**: desarrollar con el stack más alineado al conocimiento actual del equipo responsable del desarrollo inicial.
 
+El stack tecnológico del MVP queda definido de la siguiente forma:
+
+- **Backend/API:** Java con Spring Boot.
+- **Base de datos:** MySQL 8.
+- **Web:** Astro con CSS.
+- **Windows:** Electron, empaquetando la aplicación web.
+- **Android:** Android SDK, consumiendo la API REST.
+
 La prioridad es acelerar la construcción del MVP con una base técnica conocida, reducir la fricción de arranque y asegurar continuidad de ejecución.
 
 ## Consecuencias
@@ -65,4 +73,4 @@ La prioridad es acelerar la construcción del MVP con una base técnica conocida
 
 ## Nota de revisión futura
 
-El cambio de stack tecnológico **no se descarta**. Si en el futuro existe una alternativa claramente más conveniente en costo, mantenimiento, rendimiento o escalabilidad, esta decisión podrá reemplazarse mediante un nuevo ADR.
+El stack podrá revisarse mediante un nuevo ADR si cambian de manera significativa las necesidades de costo, mantenimiento, rendimiento o escalabilidad.

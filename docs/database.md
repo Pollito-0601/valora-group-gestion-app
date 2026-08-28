@@ -6,11 +6,11 @@ Definir la información que deberá almacenar el sistema y las relaciones princi
 
 ---
 
-## Motor propuesto
+## Motor de base de datos
 
 - MySQL 8.
 
-La elección todavía se considera provisional hasta ser aprobada mediante una decisión técnica.
+MySQL 8 es el motor de base de datos aprobado para el MVP.
 
 Migraciones recomendadas: Flyway (o Liquibase).
 

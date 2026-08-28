@@ -28,9 +28,9 @@ Web ─────────┘
    - Modelo relacional normalizado.
    - Migraciones con Flyway o Liquibase.
 3. **Clientes**
-   - Web con Astro.
-   - Android nativo en Java (Retrofit/OkHttp).
-   - Windows empaquetando la web con Tauri o Electron.
+   - Web con Astro y CSS.
+   - Android nativo con Android SDK, consumiendo la API REST.
+   - Windows empaquetando la web con Electron.
 4. **Infraestructura**
    - Docker para API + MySQL.
    - GitHub Actions para CI/CD.
@@ -110,20 +110,18 @@ La sincronización consistirá en consultar y guardar la información mediante l
 
 ---
 
-## Tecnologías propuestas
+## Stack tecnológico
 
-Las tecnologías aún no se consideran decisiones definitivas.
-
-Actualmente se contemplan:
+Las tecnologías principales aprobadas para el MVP son:
 
 - Java 21 + Spring Boot.
 - Spring Security + JWT.
 - Spring Data JPA (Hibernate) + Bean Validation.
 - OpenAPI/Swagger para documentación de API.
 - MySQL 8 + Flyway.
-- Astro para frontend web.
-- Android nativo en Java con Retrofit/OkHttp.
-- Tauri o Electron para aplicación de Windows.
+- Astro con CSS para el frontend web.
+- Android SDK para la aplicación Android.
+- Electron para la aplicación de Windows.
 
 Las decisiones tecnológicas importantes deberán ser evaluadas y documentadas mediante ADR cuando sea necesario.
 

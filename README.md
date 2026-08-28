@@ -16,21 +16,17 @@ Agilizar la gestión de Valora Group mediante una aplicación independiente que 
 
 ---
 
-## Ruta recomendada (práctica para el stack actual)
-
-### Opción 1 (recomendada)
-
-Backend Java + Web + Android nativo + Windows como app web empaquetada.
+## Stack tecnológico
 
 - **Backend/API:** Java con Spring Boot.
 - **Base de datos:** MySQL 8.
-- **Web frontend:** Astro (SSR/static) o HTML/CSS/JS simple al inicio.
-- **Android:** Java nativo consumiendo API REST.
-- **Windows:** empaquetar la web con Tauri o Electron.
+- **Web:** Astro con CSS.
+- **Windows:** Electron, empaquetando la aplicación web.
+- **Android:** Android SDK, consumiendo la API REST.
 
 ### Ventajas
 
-- Aprovecha Java al máximo.
+- Aprovecha Java en el backend y Android.
 - Permite trabajar una arquitectura profesional con API central y múltiples clientes.
 - Facilita sacar un MVP rápido y mejorar cada plataforma de forma incremental.
 
