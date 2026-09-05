@@ -1,2 +1,12 @@
 target/
+
 .vscode/
+.idea/
+*.iml
+
+.env
+.env.local
+
+.DS_Store
+
+ignore.md
