@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Definir las medidas básicas de seguridad que deberá cumplir la aplicación de gestión de Valora Group durante el desarrollo y funcionamiento del MVP.
+Definir las medidas básicas de seguridad que deberá cumplir la aplicación de gestión de Valora Group durante el desarrollo y funcionamiento de la versión 1.0.
 
 ---
 
@@ -10,10 +10,12 @@ Definir las medidas básicas de seguridad que deberá cumplir la aplicación de 
 
 - Todo usuario deberá autenticarse mediante credenciales antes de acceder al sistema.
 - Las contraseñas nunca se almacenarán en texto plano.
-- Las contraseñas deberán almacenarse utilizando un mecanismo seguro de hash.
+- Las contraseñas deberán almacenarse utilizando BCrypt (`BCryptPasswordEncoder` de Spring Security) como mecanismo de hash.
 - Las sesiones deberán invalidarse correctamente al cerrar sesión.
 - Las credenciales de los clientes serán temporales y tendrán una vigencia máxima de 10 días después de la finalización de su último proyecto.
 - Mientras un cliente tenga otro proyecto activo no comenzará el plazo de expiración. La cuenta podrá desactivarse antes si corresponde.
+- La expiración marca la cuenta como inactiva; no implica eliminar el registro de Usuario ni su historial asociado. Si al cliente se le asigna un nuevo proyecto, la cuenta podrá reactivarse, generando una nueva contraseña temporal en lugar de reutilizar la anterior.
+- Todo usuario podrá cambiar su propia contraseña estando autenticado. Cuando la contraseña sea generada por el sistema (creación inicial o reactivación), la cuenta quedará marcada para exigir su cambio antes de permitir el acceso al resto de las funcionalidades.
 - La fecha de expiración pertenecerá a la cuenta de Usuario asociada con el Cliente. Para las cuentas de empleados podrá permanecer vacía.
 
 ---
@@ -68,7 +70,7 @@ Los errores técnicos podrán registrarse internamente para facilitar su diagnó
 
 ## Pruebas de seguridad
 
-Antes de considerar terminado el MVP se realizarán pruebas básicas enfocadas en:
+Antes de considerar terminada la versión 1.0 se realizarán pruebas básicas enfocadas en:
 
 - Autenticación.
 - Control de roles y permisos.

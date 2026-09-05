@@ -106,16 +106,16 @@ Las aplicaciones cliente no deberán conectarse directamente a la base de datos,
 
 Esto permitirá mantener una única fuente de información y facilitar la sincronización entre plataformas.
 
-La sincronización consistirá en consultar y guardar la información mediante la misma API y base central. No implicará funcionamiento sin conexión ni actualización en tiempo real durante el MVP.
+La sincronización consistirá en consultar y guardar la información mediante la misma API y base central. No implicará funcionamiento sin conexión ni actualización en tiempo real en la versión 1.0.
 
 ---
 
 ## Stack tecnológico
 
-Las tecnologías principales aprobadas para el MVP son:
+Las tecnologías principales aprobadas para la versión 1.0 son:
 
 - Java 21 + Spring Boot.
-- Spring Security + JWT.
+- Spring Security + JWT (BCrypt para el hash de contraseñas).
 - Spring Data JPA (Hibernate) + Bean Validation.
 - OpenAPI/Swagger para documentación de API.
 - MySQL 8 + Flyway.
@@ -133,76 +133,103 @@ Las decisiones tecnológicas importantes deberán ser evaluadas y documentadas m
 classDiagram
 
     class Usuario {
-        +Guid Id
-        +string Nombre
-        +string Correo
-        -string ContrasenaHash
-        +EstadoUsuario Estado
-        +DateTime? FechaExpiracionAcceso
-        +DateTime FechaCreacion
-        +DateTime FechaActualizacion
+        +UUID id
+        +String nombre
+        +String correo
+        -String contrasenaHash
+        +EstadoUsuario estado
+        +boolean requiereCambioContrasena
+        +LocalDateTime fechaExpiracionAcceso
+        +LocalDateTime fechaCreacion
+        +LocalDateTime fechaActualizacion
 
-        +CambiarContrasena()
-        +ActualizarPerfil()
-        +Desactivar()
+        +cambiarContrasena()
+        +actualizarPerfil()
+        +desactivar()
     }
 
     class Cliente {
-        +Guid Id
-        +string NombreORazonSocial
-        +string Telefono
-        +string Direccion
+        +UUID id
+        +String nombreORazonSocial
+        +String telefono
+        +String direccion
 
-        +ObtenerProyectos()
+        +obtenerProyectos()
     }
 
     class Empleado {
-        +Guid Id
-        +string Puesto
-        +string Telefono
-        +Date FechaContratacion
+        +UUID id
+        +String puesto
+        +String telefono
+        +LocalDate fechaContratacion
 
-        +ObtenerProyectos()
+        +obtenerProyectos()
     }
 
     class Rol {
-        +Guid Id
-        +string Nombre
-        +string Descripcion
-        +EstadoRol Estado
+        +UUID id
+        +String nombre
+        +String descripcion
+        +EstadoRol estado
 
-        +AgregarPermiso()
-        +RemoverPermiso()
+        +agregarPermiso()
+        +removerPermiso()
     }
 
     class Permiso {
-        +Guid Id
-        +string Nombre
-        +string Descripcion
-        +string Modulo
-        +EstadoPermiso Estado
+        +UUID id
+        +String nombre
+        +String descripcion
+        +String modulo
+        +EstadoPermiso estado
     }
 
     class Proyecto {
-        +Guid Id
-        +string Nombre
-        +string Descripcion
-        +EstadoProyecto Estado
-        +int PorcentajeProgreso
-        +Date FechaInicio
-        +Date FechaFinEstimada
-        +Date FechaFinReal
+        +UUID id
+        +String nombre
+        +String descripcion
+        +EstadoProyecto estado
+        +int porcentajeProgreso
+        +LocalDate fechaInicio
+        +LocalDate fechaFinEstimada
+        +LocalDate fechaFinReal
 
-        +ActualizarEstado()
-        +ActualizarProgreso()
+        +actualizarEstado()
+        +actualizarProgreso()
     }
 
     class HistorialProyecto {
-        +Guid Id
-        +EstadoProyecto Estado
-        +int PorcentajeProgreso
-        +string Comentario
-        +DateTime Fecha
+        +UUID id
+        +EstadoProyecto estado
+        +int porcentajeProgreso
+        +String comentario
+        +LocalDateTime fecha
+    }
+
+    class EstadoUsuario {
+        <<enumeration>>
+        ACTIVO
+        INACTIVO
+    }
+
+    class EstadoRol {
+        <<enumeration>>
+        ACTIVO
+        INACTIVO
+    }
+
+    class EstadoPermiso {
+        <<enumeration>>
+        ACTIVO
+        INACTIVO
+    }
+
+    class EstadoProyecto {
+        <<enumeration>>
+        PENDIENTE
+        EN_PROGRESO
+        FINALIZADO
+        CANCELADO
     }
 
     Cliente "1" -- "0..1" Usuario : accede mediante
@@ -215,8 +242,13 @@ classDiagram
     Empleado "1" --> "*" Proyecto : responsable
     Proyecto "1" --> "0..*" HistorialProyecto : registra
     Usuario "1" --> "0..*" HistorialProyecto : realiza
+
+    Usuario --> EstadoUsuario
+    Rol --> EstadoRol
+    Permiso --> EstadoPermiso
+    Proyecto --> EstadoProyecto
 ```
-*Version 1.1*
+*Version 1.3 — se agrega `requiereCambioContrasena` para forzar el cambio de contraseñas temporales (ver requirements.md)*
 ---
 
 ## Principios

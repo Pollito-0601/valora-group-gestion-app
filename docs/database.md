@@ -10,7 +10,7 @@ Definir la información que deberá almacenar el sistema y las relaciones princi
 
 - MySQL 8.
 
-MySQL 8 es el motor de base de datos aprobado para el MVP.
+MySQL 8 es el motor de base de datos aprobado para la versión 1.0.
 
 Migraciones recomendadas: Flyway (o Liquibase).
 
@@ -36,7 +36,7 @@ Migraciones recomendadas: Flyway (o Liquibase).
 - Un proyecto tendrá un empleado responsable principal.
 - Cada empleado estará asociado con una cuenta de usuario.
 - Un cliente podrá tener como máximo una cuenta de usuario, aunque podrá existir sin una cuenta asociada.
-- Una cuenta de usuario corresponderá a un cliente o a un empleado, pero no a ambos durante el MVP.
+- Una cuenta de usuario corresponderá a un cliente o a un empleado, pero no a ambos, en la versión 1.0.
 
 ---
 
@@ -49,6 +49,7 @@ Migraciones recomendadas: Flyway (o Liquibase).
 - Correo.
 - Contraseña protegida.
 - Estado de la cuenta.
+- Indicador de si debe cambiar la contraseña en el próximo inicio de sesión.
 - Fecha de expiración del acceso, cuando corresponda a un cliente.
 - Fecha de creación.
 - Fecha de actualización.
@@ -122,6 +123,8 @@ Migraciones recomendadas: Flyway (o Liquibase).
 - Usuario almacenará la cuenta de acceso, Cliente representará a la persona o entidad para la cual se desarrolla el proyecto y Empleado representará a una persona que trabaja para Valora Group.
 - La fecha de expiración del acceso se almacenará en Usuario y solo se utilizará para cuentas de clientes. Para los empleados podrá permanecer vacía.
 - Mientras un cliente tenga un proyecto activo no comenzará el plazo de expiración. Después de finalizar el último proyecto, el acceso podrá mantenerse hasta 10 días.
+- La expiración cambia el `estado` de Usuario a `INACTIVO`; no elimina el registro. Si el cliente recibe un nuevo proyecto, su cuenta podrá reactivarse (`estado` vuelve a `ACTIVO`) sin perder su historial ni sus datos previos, generando una nueva contraseña temporal y marcando `requiere_cambio_contrasena` en verdadero.
+- Al crear cualquier cuenta con contraseña generada por el sistema (alta inicial o reactivación), `requiere_cambio_contrasena` se establecerá en verdadero. El sistema deberá exigir el cambio de contraseña antes de permitir el acceso al resto de las funcionalidades, y lo pondrá en falso una vez completado.
 - El historial del proyecto registrará los cambios de estado y progreso.
 
 ---
@@ -150,6 +153,7 @@ erDiagram
         string correo
         string contrasena_hash
         string estado
+        boolean requiere_cambio_contrasena
         datetime fecha_expiracion_acceso
         datetime fecha_creacion
         datetime fecha_actualizacion
@@ -250,12 +254,14 @@ Las columnas principales de cada tabla se encuentran representadas en el diagram
 
 Se utilizarán inicialmente los siguientes tipos de datos en MySQL:
 
-- **UUID:** identificadores principales y claves foráneas (almacenados como `CHAR(36)` o `BINARY(16)` según la estrategia adoptada).
-- **VARCHAR:** nombres, correos, teléfonos, estados, puestos y otros textos cortos.
+- **UUID:** identificadores principales y claves foráneas, almacenados como `CHAR(36)`. Se prioriza la legibilidad y simplicidad de consulta directa en la base de datos sobre la eficiencia adicional de `BINARY(16)` (ver [ADR-003](decisions/ADR-003-identificadores-estados-hash.md)).
+- **VARCHAR(20):** campos de estado (`estado` en `usuario`, `rol`, `permiso` y `proyecto`), mapeados desde los enums de Java (`EstadoUsuario`, `EstadoRol`, `EstadoPermiso`, `EstadoProyecto`) mediante `@Enumerated(EnumType.STRING)` de JPA/Hibernate, en lugar de usar el tipo `ENUM` nativo de MySQL. Esto evita tener que alterar la tabla si se agregan nuevos valores más adelante.
+- **VARCHAR:** nombres, correos, teléfonos, puestos y otros textos cortos.
 - **TEXT:** descripciones o contenido de longitud variable.
 - **DATE:** fechas relacionadas con proyectos y empleados.
 - **DATETIME/TIMESTAMP:** fechas de creación, actualización, asignación, expiración de acceso y cambios del historial.
 - **SMALLINT:** porcentaje de progreso de los proyectos.
+- **BOOLEAN:** indicador de cambio de contraseña obligatorio (`requiere_cambio_contrasena`).
 
 El porcentaje de progreso deberá mantenerse dentro del rango de **0 a 100**.
 
