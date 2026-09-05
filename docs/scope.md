@@ -1,12 +1,12 @@
 # Alcance
 
-**Periodo: *11/08/2026 - 11/12/2026***
+**Periodo: *11/08/2026 - 02/11/2026***
 
-Durante estos 4 meses se abordará:
+Durante estos aproximadamente 3 meses se abordará:
 
 - Documentación inicial y técnica del proyecto.
 
-- Desarrollo de un MVP funcional para Windows, Android y web.
+- Desarrollo de la versión 1.0 funcional para Windows, Android y web.
 
 - Implementación y uso de una base de datos desde la aplicación.
 
@@ -17,6 +17,17 @@ Durante estos 4 meses se abordará:
 - Pruebas básicas de funcionamiento y seguridad.
 
 - Generación de versiones ejecutables o instalables para las plataformas contempladas.
+
+## Módulos principales
+
+La versión 1.0 estará compuesta por los siguientes 6 módulos:
+
+1. **Autenticación y sesión** — login, logout, JWT.
+2. **Usuarios y cuentas** — alta, edición, desactivación, expiración y reactivación de cuentas.
+3. **Roles y permisos** — administración de roles/permisos y su asignación.
+4. **Empleados** — gestión de datos de empleados.
+5. **Clientes** — gestión de datos de clientes y su vista limitada de proyectos.
+6. **Proyectos** — CRUD de proyectos, estado, progreso e historial.
 
 ## *Fuera de alcance*
 
@@ -36,6 +47,4 @@ Durante estos 4 meses se abordará:
 
 - Automatizaciones avanzadas, como la ejecución automática de tareas o flujos de alta complejidad sin intervención del usuario.
 
-- Reportes completos y/o Analítica avanzada, para limitar el MVP  a estadísticas o indicadores básicos si llegan a ser necesarios.
-
-- Buen rendimiento de la aplicación durante su uso por 5 personas o más al tiempo.
+- Reportes completos y/o Analítica avanzada, para limitar la versión 1.0 a estadísticas o indicadores básicos si llegan a ser necesarios.

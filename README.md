@@ -1,6 +1,6 @@
 # App de Gestión empresarial Valora
 
-Esta es una app de gestión para Valora Group. Se busca que la aplicación pueda ejecutarse en Windows, Android y web, manteniendo una arquitectura por definir, considerando Clean Architecture.
+Esta es una app de gestión para Valora Group. Se busca que la aplicación pueda ejecutarse en Windows, Android y web, manteniendo una arquitectura por capas inspirada en Clean Architecture (ver [architecture.md](/docs/architecture.md)).
 
 ---
 
@@ -13,6 +13,7 @@ Agilizar la gestión de Valora Group mediante una aplicación independiente que 
 ## Estado actual del proyecto
 
 - Documentación/Diseño - Inicio: 11/08/2026
+- Meta: versión 1.0 funcional, entregada a inicios de noviembre de 2026 (ver [scope.md](/docs/scope.md) y [roadmap.md](/docs/roadmap.md)).
 
 ---
 
@@ -28,7 +29,7 @@ Agilizar la gestión de Valora Group mediante una aplicación independiente que 
 
 - Aprovecha Java en el backend y Android.
 - Permite trabajar una arquitectura profesional con API central y múltiples clientes.
-- Facilita sacar un MVP rápido y mejorar cada plataforma de forma incremental.
+- Facilita entregar una versión 1.0 funcional dentro del plazo y mejorar cada plataforma de forma incremental.
 
 ---
 
