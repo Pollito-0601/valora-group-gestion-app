@@ -9,4 +9,4 @@ target/
 
 .DS_Store
 
-ignore.md
+application-local.yml

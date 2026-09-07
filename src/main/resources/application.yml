@@ -3,9 +3,9 @@ spring:
     name: gestion-api
 
   datasource:
-    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:valora_gestion}?useSSL=false&serverTimezone=UTC
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:valora_gestion}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
     username: ${DB_USER:root}
-    password: ${DB_PASSWORD:}
+    password: ${DB_PASSWORD}
 
   jpa:
     hibernate:
@@ -21,4 +21,5 @@ server:
 
 app:
   jwt:
-    secret: ${JWT_SECRET:cambiarEstoPorUnaClaveSegura en el .env}
+    secret: ${JWT_SECRET}
+    expiracion-minutos: 60
