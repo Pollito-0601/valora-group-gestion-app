@@ -12,7 +12,10 @@ Agilizar la gestión de Valora Group mediante una aplicación independiente que 
 
 ## Estado actual del proyecto
 
-- Documentación/Diseño - Inicio: 11/08/2026
+- Documentación y diseño base definidos.
+- Backend/API inicial configurado con Spring Boot.
+- Esquema inicial de MySQL definido mediante migraciones Flyway: usuarios, roles, permisos, clientes, empleados, proyectos e historial.
+- Próximo paso: implementar las entidades JPA y la lógica de autenticación.
 - Meta: versión 1.0 funcional, entregada a inicios de noviembre de 2026 (ver [scope.md](/docs/scope.md) y [roadmap.md](/docs/roadmap.md)).
 
 ---
@@ -41,4 +44,4 @@ La documentación necesaria para este proyecto se encuentra en la carpeta [docs.
 
 ## Ejecución del programa
 
-Aún no definida.
+La aplicación requiere una instancia de MySQL y las variables de entorno `DB_USER`, `DB_PASSWORD` y `JWT_SECRET`. Las instrucciones completas de ejecución se documentarán cuando el backend pueda iniciarse contra la base de datos.
