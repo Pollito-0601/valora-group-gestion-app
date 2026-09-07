@@ -61,6 +61,7 @@ Migraciones recomendadas: Flyway (o Liquibase).
 - Nombre o razón social.
 - Teléfono.
 - Dirección.
+- `id_usuario` es `NULL`-able: un cliente puede registrarse en el sistema sin una cuenta de acceso asociada — por ejemplo, al documentar un proyecto ya finalizado para el cual no hace falta otorgarle acceso al portal.
 
 ### Empleado
 
@@ -257,7 +258,7 @@ Se utilizarán inicialmente los siguientes tipos de datos en MySQL:
 - **UUID:** identificadores principales y claves foráneas, almacenados como `CHAR(36)`. Se prioriza la legibilidad y simplicidad de consulta directa en la base de datos sobre la eficiencia adicional de `BINARY(16)` (ver [ADR-003](decisions/ADR-003-identificadores-estados-hash.md)).
 - **VARCHAR(20):** campos de estado (`estado` en `usuario`, `rol`, `permiso` y `proyecto`), mapeados desde los enums de Java (`EstadoUsuario`, `EstadoRol`, `EstadoPermiso`, `EstadoProyecto`) mediante `@Enumerated(EnumType.STRING)` de JPA/Hibernate, en lugar de usar el tipo `ENUM` nativo de MySQL. Esto evita tener que alterar la tabla si se agregan nuevos valores más adelante.
 - **VARCHAR:** nombres, correos, teléfonos, puestos y otros textos cortos.
-- **TEXT:** descripciones o contenido de longitud variable.
+- **TEXT:** descripciones o contenido de longitud variable (`rol.descripcion`, `permiso.descripcion`, `proyecto.descripcion`).
 - **DATE:** fechas relacionadas con proyectos y empleados.
 - **DATETIME/TIMESTAMP:** fechas de creación, actualización, asignación, expiración de acceso y cambios del historial.
 - **SMALLINT:** porcentaje de progreso de los proyectos.
@@ -294,3 +295,24 @@ La base de datos deberá contar con:
 - Copias de seguridad manuales antes de realizar cambios importantes en producción.
 
 La estrategia podrá ser ajustada posteriormente según las capacidades y costos del servicio de hosting utilizado.
+
+### Longitudes de VARCHAR
+
+Para evitar decidir un límite distinto cada vez que se escribe una migración nueva, estas son las longitudes acordadas:
+
+| Columna | Longitud |
+|---|---|
+| `usuario.nombre` | `VARCHAR(150)` |
+| `usuario.correo` | `VARCHAR(150)` |
+| `usuario.contrasena_hash` | `VARCHAR(255)` |
+| `rol.nombre` | `VARCHAR(100)` |
+| `permiso.nombre` | `VARCHAR(100)` |
+| `permiso.modulo` | `VARCHAR(50)` |
+| Campos `estado` (todas las tablas) | `VARCHAR(20)` |
+| `cliente.nombre_razon_social` | `VARCHAR(200)` |
+| `cliente.telefono` / `empleado.telefono` | `VARCHAR(20)` |
+| `cliente.direccion` | `VARCHAR(255)` |
+| `empleado.puesto` | `VARCHAR(100)` |
+| `proyecto.nombre` | `VARCHAR(200)` |
+
+Cualquier columna de texto nueva que no esté en esta tabla debe agregarse aquí al definirse, en vez de decidirse únicamente dentro del script SQL.

@@ -1,0 +1,3 @@
+ALTER TABLE rol MODIFY COLUMN descripcion TEXT NULL;
+
+ALTER TABLE permiso MODIFY COLUMN descripcion TEXT NULL;
