@@ -13,9 +13,11 @@ Agilizar la gestión de Valora Group mediante una aplicación independiente que 
 ## Estado actual del proyecto
 
 - Documentación y diseño base definidos.
-- Backend/API inicial configurado con Spring Boot.
-- Esquema inicial de MySQL definido mediante migraciones Flyway: usuarios, roles, permisos, clientes, empleados, proyectos e historial.
-- Próximo paso: implementar las entidades JPA y la lógica de autenticación.
+- Backend/API configurado con Spring Boot y Java 21.
+- Entidades JPA y repositorios de persistencia implementados.
+- Esquema inicial de MySQL administrado mediante migraciones Flyway: usuarios, roles, permisos, clientes, empleados, proyectos e historial.
+- Autenticación stateless mediante JWT, contraseñas con BCrypt y autorización basada en roles.
+- Gestión inicial de roles disponible mediante la API REST.
 - Meta: versión 1.0 funcional, entregada a inicios de noviembre de 2026 (ver [scope.md](/docs/scope.md) y [roadmap.md](/docs/roadmap.md)).
 
 ---
@@ -44,4 +46,16 @@ La documentación necesaria para este proyecto se encuentra en la carpeta [docs.
 
 ## Ejecución del programa
 
-La aplicación requiere una instancia de MySQL y las variables de entorno `DB_USER`, `DB_PASSWORD` y `JWT_SECRET`. Las instrucciones completas de ejecución se documentarán cuando el backend pueda iniciarse contra la base de datos.
+La aplicación requiere JDK 21, Maven y una instancia de MySQL. Configura las variables de entorno `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` y `JWT_SECRET` antes de iniciar el backend.
+
+Puedes ejecutar la aplicación con:
+
+```powershell
+mvn spring-boot:run
+```
+
+Flyway aplicará automáticamente las migraciones disponibles en `src/main/resources/db/migration`. Para ejecutar las pruebas:
+
+```powershell
+mvn test
+```
