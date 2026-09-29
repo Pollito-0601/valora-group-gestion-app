@@ -41,6 +41,7 @@ public class Permiso {
         this.id = UUID.randomUUID();
         this.nombre = nombre;
         this.modulo = modulo;
+        this.estado = EstadoPermiso.ACTIVO;
     }
 
     public UUID getId() {

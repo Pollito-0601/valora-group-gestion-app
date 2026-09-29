@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.valoragroup.aplicacion.RecursoNoEncontradoException;
+import com.valoragroup.aplicacion.OperacionInvalidaException;
 import com.valoragroup.presentacion.dto.ErrorResponse;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -58,5 +60,17 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> manejarViolacionIntegridadDatos(HttpServletRequest request) {
         ErrorResponse error = new ErrorResponse("Ya existe un registro con estos datos.", LocalDateTime.now(), request.getRequestURI(), 409);
         return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+    }
+
+    @ExceptionHandler (OperacionInvalidaException.class)
+    public ResponseEntity<ErrorResponse> manejarOperacionInvalida(OperacionInvalidaException ex, HttpServletRequest request) {
+        ErrorResponse error = new ErrorResponse(ex.getMessage(), LocalDateTime.now(), request.getRequestURI(), 400);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+    }
+
+    @ExceptionHandler (HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponse> manejarHttpStatusNotReadable(HttpMessageNotReadableException ex, HttpServletRequest request) {
+        ErrorResponse error = new ErrorResponse(ex.getMessage(), LocalDateTime.now(), request.getRequestURI(), 400);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
     }
 }

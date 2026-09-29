@@ -6,6 +6,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.valoragroup.dominio.Permiso;
 
-public interface PermisoRepositorio extends JpaRepository<Permiso, UUID> {
+public interface PermisoRepository extends JpaRepository<Permiso, UUID> {
 
 }
