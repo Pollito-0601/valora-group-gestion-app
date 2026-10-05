@@ -301,7 +301,7 @@ La estrategia podrá ser ajustada posteriormente según las capacidades y costos
 Para evitar decidir un límite distinto cada vez que se escribe una migración nueva, estas son las longitudes acordadas:
 
 | Columna | Longitud |
-|---|---|
+| --- | --- |
 | `usuario.nombre` | `VARCHAR(150)` |
 | `usuario.correo` | `VARCHAR(150)` |
 | `usuario.contrasena_hash` | `VARCHAR(255)` |
