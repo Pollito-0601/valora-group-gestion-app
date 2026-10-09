@@ -17,7 +17,6 @@ import jakarta.servlet.http.HttpServletResponse;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
-
     private final UsuarioDetallesService usuarioDetallesService;
 
     public JwtAuthenticationFilter(JwtService jwtService, UsuarioDetallesService usuarioDetallesService) {
@@ -35,16 +34,43 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         String token = encabezado.substring(7);
-        String correo = jwtService.extraerCorreo(token);
 
-        if(correo != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            UserDetails usuarioDetalles = usuarioDetallesService.loadUserByUsername(correo);
+        try {
+            
+            String correo = jwtService.extraerCorreo(token);
 
-            if (jwtService.esTokenValido(token, usuarioDetalles.getUsername())){
-                UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(usuarioDetalles, null, usuarioDetalles.getAuthorities());
-                SecurityContextHolder.getContext().setAuthentication(authToken);
+            if(correo != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+                UserDetails usuarioDetalles = usuarioDetallesService.loadUserByUsername(correo);
+
+                if (jwtService.esTokenValido(token, usuarioDetalles.getUsername())){
+                    UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(usuarioDetalles, null, usuarioDetalles.getAuthorities());
+                    SecurityContextHolder.getContext().setAuthentication(authToken);
+                        
+                    UsuarioPrincipal usuarioPrincipal = (UsuarioPrincipal) usuarioDetalles;
+
+                    if (usuarioPrincipal.getUsuario().isRequiereCambioContrasena()) {
+                        String uri = request.getRequestURI();
+                        boolean esRutaPermitida = uri.equals("/api/v1/auth/cambiar-contrasena") || uri.startsWith("/swagger-ui") || uri.startsWith("/v3/api-docs");
+
+                        if (!esRutaPermitida) {
+                            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                            response.setContentType("application/json");
+                            response.getWriter().write("""
+                                    {"mensaje": "Se requiere cambiar la contraseña antes de continuar.", "codigoEstado": 403}
+                            """);
+                            return;
+                        }
+                    }
+                }
             }
-        }
+        } catch (Exception e) {
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                response.setContentType("application/json");
+                response.getWriter().write("""
+                        {"mensaje": "Token inválido o expirado.", "codigoEstado": 401}
+                """);
+                return;
+            }
 
         filterChain.doFilter(request, response);
     }

@@ -4,19 +4,30 @@ import java.util.List;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.valoragroup.infraestructura.persistencia.RolRepository;
 import com.valoragroup.presentacion.dto.RolRequest;
 import com.valoragroup.presentacion.dto.RolResponse;
+import com.valoragroup.presentacion.dto.AsignarPermisosRequest;
+import com.valoragroup.dominio.Permiso;
+import com.valoragroup.dominio.RolPermiso;
+import com.valoragroup.infraestructura.persistencia.RolPermisoRepository;
+import com.valoragroup.infraestructura.persistencia.PermisoRepository;
+
 import com.valoragroup.dominio.Rol;
 import com.valoragroup.dominio.enums.EstadoRol;
 
 @Service 
 public class RolService {
     private final RolRepository rolRepository;
+    private final RolPermisoRepository rolPermisoRepository;
+    private final PermisoRepository permisoRepository;
 
-    public RolService(RolRepository rolRepository) {
+    public RolService(RolRepository rolRepository, RolPermisoRepository rolPermisoRepository, PermisoRepository permisoRepository) {
         this.rolRepository = rolRepository;
+        this.rolPermisoRepository = rolPermisoRepository;
+        this.permisoRepository = permisoRepository;
     }
 
     public RolResponse crear(RolRequest request){
@@ -50,5 +61,20 @@ public class RolService {
         Rol actualizado = rolRepository.save(rol);
 
         return new RolResponse(actualizado.getId(), actualizado.getNombre(), actualizado.getDescripcion(), actualizado.getEstado());
+    }
+
+    @Transactional 
+    public void asignarPermisos(UUID rolId, AsignarPermisosRequest request){
+        Rol rol = rolRepository.findById(rolId)
+                    .orElseThrow(() -> new RecursoNoEncontradoException("Rol no encontrado"));
+
+        rolPermisoRepository.deleteByRolId(rol.getId());
+
+        for (UUID permisoId : request.permisosIds()) {
+            Permiso permiso = permisoRepository.findById(permisoId)
+                    .orElseThrow(() -> new RecursoNoEncontradoException("Permiso no encontrado con ID: " + permisoId));
+
+            rolPermisoRepository.save(new RolPermiso(rol, permiso));
+        }
     }
 }

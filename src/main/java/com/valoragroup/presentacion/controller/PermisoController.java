@@ -3,6 +3,7 @@ package com.valoragroup.presentacion.controller;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -27,21 +28,25 @@ public class PermisoController {
     }
 
     @PostMapping ()
+    @PreAuthorize ("hasRole('JEFE')")
     public PermisoResponse crear(@RequestBody @Valid PermisoRequest request){
         return permisoService.crear(request);
     }
 
     @GetMapping ()
+    @PreAuthorize("hasRole('JEFE')")
     public List<PermisoResponse> listarTodos(){
         return permisoService.listarTodos();
     }
 
     @GetMapping ("/{id}")
+    @PreAuthorize("hasRole('JEFE')")
     public PermisoResponse buscarPorId(@PathVariable UUID id){
         return permisoService.buscarPorId(id);
     }
 
     @PatchMapping ("/{id}")
+    @PreAuthorize("hasRole('JEFE')")
     public PermisoResponse desactivar(@PathVariable UUID id){
         return permisoService.desactivar(id);
     }

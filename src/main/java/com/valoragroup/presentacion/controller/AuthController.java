@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 import com.valoragroup.aplicacion.AuthService;
 import com.valoragroup.presentacion.dto.LoginRequest;
 import com.valoragroup.presentacion.dto.LoginResponse;
+import com.valoragroup.presentacion.dto.CambiarContrasenaRequest;
 
 @RestController
 @RequestMapping ("/api/v1/auth")
@@ -23,5 +24,10 @@ public class AuthController {
     public LoginResponse login(@RequestBody @Valid LoginRequest request){
         LoginResponse response = authService.login(request);
         return response;
+    }
+
+    @PostMapping ("/cambiar-contrasena")
+    public void cambiarContrasena(@RequestBody @Valid CambiarContrasenaRequest request){
+        authService.cambiarContrasena(request);
     }
 }
