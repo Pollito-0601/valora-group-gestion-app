@@ -29,6 +29,9 @@ public class Cliente {
     @Column (name = "telefono", length = 20)
     private String telefono;
 
+    @Column (name = "correo", length = 150, nullable = false)
+    private String correo;
+
     @Column (name = "direccion", length = 255)
     private String direccion;
 
@@ -36,9 +39,10 @@ public class Cliente {
         // Constructor protegido para JPA
     }
 
-    public Cliente(String nombre) {
+    public Cliente(String nombre, String correo) {
         this.id = UUID.randomUUID();
         this.nombre = nombre;
+        this.correo = correo;
     }
 
     public UUID getId() {
@@ -67,6 +71,14 @@ public class Cliente {
 
     public void setTelefono(String telefono) {
         this.telefono = telefono;
+    }
+
+    public String getCorreo() {
+        return correo;
+    }
+
+    public void setCorreo(String correo) {
+        this.correo = correo;
     }
 
     public String getDireccion() {

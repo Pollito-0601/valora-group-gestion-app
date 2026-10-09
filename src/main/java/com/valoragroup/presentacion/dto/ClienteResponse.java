@@ -2,6 +2,8 @@ package com.valoragroup.presentacion.dto;
 
 import java.util.UUID;
 
-public record ClienteResponse (UUID id, String nombre, String correoUsuario, String estadoCuenta, String telefono, String direccion){
+import com.valoragroup.dominio.enums.EstadoUsuario;
+
+public record ClienteResponse (UUID id, String nombre, String correo, EstadoUsuario estadoCuenta, String telefono, String direccion){
     
 }
