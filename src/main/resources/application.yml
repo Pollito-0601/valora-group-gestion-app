@@ -23,3 +23,6 @@ app:
   jwt:
     secret: ${JWT_SECRET}
     expiracion-minutos: 60
+  admin:
+    email: ${ADMIN_EMAIL:admin@valoragroup.com}
+    password: ${ADMIN_PASSWORD:admin}

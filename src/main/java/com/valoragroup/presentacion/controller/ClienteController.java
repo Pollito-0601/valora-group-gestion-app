@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -28,21 +29,25 @@ public class ClienteController {
     }
 
     @PostMapping ()
+    @PreAuthorize ("hasRole('JEFE')")
     public ClienteResponse crear(@RequestBody @Valid ClienteRequest request){
         return clienteService.crear(request);
     }
 
     @GetMapping ()
+    @PreAuthorize ("hasAnyRole('JEFE', 'EMPLEADO')")
     public List<ClienteResponse> listarTodos(){
         return clienteService.listarTodos();
     }
 
     @GetMapping ("/{id}")
+    @PreAuthorize ("hasAnyRole('JEFE', 'EMPLEADO')")
     public ClienteResponse buscarPorId(@PathVariable UUID id){
         return clienteService.buscarPorId(id);
     }
 
     @PatchMapping ("/{id}")
+    @PreAuthorize ("hasRole('JEFE')")
     public ClienteResponse desactivar(@PathVariable UUID id){
         return clienteService.desactivar(id);
     }
