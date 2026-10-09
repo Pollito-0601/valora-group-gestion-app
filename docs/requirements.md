@@ -12,7 +12,6 @@
 - RF-008: El sistema debe permitir a los jefes y directivos crear, modificar y desactivar usuarios.
 - RF-009: El sistema debe registrar el estado y progreso de cada proyecto.
 - RF-010: El sistema debe impedir que un usuario acceda a información o funciones para las cuales no tenga permisos.
-
 - RF-011: El sistema debe permitir a los usuarios con los roles y permisos necesarios acceder al historial de cambios de estado y progreso del proyecto, incluyendo la fecha y el usuario responsable del cambio.
 - RF-012: El sistema debe permitir asociar como máximo una cuenta de usuario a cada cliente y una cuenta de usuario a cada empleado. Un cliente podrá existir sin una cuenta asociada.
 - RF-013: El sistema debe permitir reactivar la cuenta de un cliente cuya cuenta haya sido marcada como inactiva por vencimiento, cuando se le asigne un nuevo proyecto. Al reactivarla, el sistema deberá generar una nueva contraseña temporal en lugar de reutilizar la anterior.

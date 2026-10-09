@@ -15,8 +15,9 @@ Ejemplo:
 
 ```text
 ADR-001-stack-tecnologico.md
-ADR-002-estructura-solucion.md
-ADR-003-autenticacion.md
+ADR-002-justificacion-cambio-stack.md
+ADR-003-identificadores-estados-hash.md
+ADR-004-servicio-correo-credenciales.md
 ```
 
 ## Estados posibles
