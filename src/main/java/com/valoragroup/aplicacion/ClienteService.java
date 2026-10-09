@@ -1,44 +1,55 @@
 package com.valoragroup.aplicacion;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
-import com.valoragroup.infraestructura.persistencia.ClienteRepository;
-import com.valoragroup.infraestructura.persistencia.UsuarioRepository;
-import com.valoragroup.presentacion.dto.ClienteResponse;
-import com.valoragroup.presentacion.dto.ClienteRequest;
 import com.valoragroup.dominio.Cliente;
 import com.valoragroup.dominio.enums.EstadoUsuario;
+import com.valoragroup.infraestructura.persistencia.ClienteRepository;
+import com.valoragroup.infraestructura.persistencia.UsuarioRepository;
+import com.valoragroup.presentacion.dto.ClienteRequest;
+import com.valoragroup.presentacion.dto.ClienteResponse;
+import com.valoragroup.presentacion.dto.UsuarioRequest;
+import com.valoragroup.presentacion.dto.AsignarRolesRequest;
+import com.valoragroup.infraestructura.persistencia.RolRepository;
+import com.valoragroup.dominio.Rol;
 
 @Service 
 public class ClienteService {
     private final ClienteRepository clienteRepository;
     private final UsuarioRepository usuarioRepository;
+    private final RolRepository rolRepository;
+    private final UsuarioService usuarioService;
+    private final PasswordEncoder passwordEncoder;
 
-    public ClienteService(ClienteRepository clienteRepository, UsuarioRepository usuarioRepository) {
+    public ClienteService(ClienteRepository clienteRepository, UsuarioRepository usuarioRepository, RolRepository rolRepository, UsuarioService usuarioService, PasswordEncoder passwordEncoder) {
         this.clienteRepository = clienteRepository;
         this.usuarioRepository = usuarioRepository;
+        this.usuarioService = usuarioService;
+        this.rolRepository = rolRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public ClienteResponse crear(ClienteRequest request){
-        Cliente cliente = new Cliente(request.nombre());
+        Cliente cliente = new Cliente(request.nombre(), request.correo());
         cliente.setTelefono(request.telefono());
         cliente.setDireccion(request.direccion());
 
         Cliente guardado = clienteRepository.save(cliente);
 
-        String correoUsuario = cliente.getUsuario() != null ? cliente.getUsuario().getCorreo() : null;
-        String estadoUsuario = cliente.getUsuario() != null ? cliente.getUsuario().getEstado().name() : "El cliente no tiene una cuenta asociada";
+        EstadoUsuario estadoUsuario = cliente.getUsuario() != null ? cliente.getUsuario().getEstado() : null;
 
-        return new ClienteResponse(guardado.getId(), guardado.getNombre(), correoUsuario, estadoUsuario, guardado.getTelefono(), guardado.getDireccion());
+        return new ClienteResponse(guardado.getId(), guardado.getNombre(), guardado.getCorreo(), estadoUsuario, guardado.getTelefono(), guardado.getDireccion());
     }
 
     public List<ClienteResponse> listarTodos(){
         return clienteRepository.findAll()
                 .stream()
-                .map(cliente -> new ClienteResponse(cliente.getId(), cliente.getNombre(), cliente.getUsuario() != null ? cliente.getUsuario().getCorreo() : null, cliente.getUsuario() != null ? cliente.getUsuario().getEstado().name() : "El cliente no tiene una cuenta asociada", cliente.getTelefono(), cliente.getDireccion()))
+                .map(cliente -> new ClienteResponse(cliente.getId(), cliente.getNombre(), cliente.getCorreo(), cliente.getUsuario() != null ? cliente.getUsuario().getEstado() : null, cliente.getTelefono(), cliente.getDireccion()))
                 .toList();
     }
 
@@ -46,11 +57,9 @@ public class ClienteService {
         Cliente cliente = clienteRepository.findById(id)
                             .orElseThrow(() -> new RecursoNoEncontradoException("Cliente no encontrado"));
 
-        String correoUsuario = cliente.getUsuario() != null ? cliente.getUsuario().getCorreo() : null;
+        EstadoUsuario estadoUsuario = cliente.getUsuario() != null ? cliente.getUsuario().getEstado() : null;
 
-        String estadoUsuario = cliente.getUsuario() != null ? cliente.getUsuario().getEstado().name() : "El cliente no tiene una cuenta asociada";
-
-        return new ClienteResponse(cliente.getId(), cliente.getNombre(), correoUsuario, estadoUsuario, cliente.getTelefono(), cliente.getDireccion());
+        return new ClienteResponse(cliente.getId(), cliente.getNombre(), cliente.getCorreo(), estadoUsuario, cliente.getTelefono(), cliente.getDireccion());
     }
 
     public ClienteResponse desactivar(UUID id){
@@ -65,8 +74,39 @@ public class ClienteService {
 
         usuarioRepository.save(cliente.getUsuario());
 
-                String estadoUsuario = cliente.getUsuario() != null ? cliente.getUsuario().getEstado().name() : "El cliente no tiene una cuenta asociada";
+                EstadoUsuario estadoUsuario = cliente.getUsuario() != null ? cliente.getUsuario().getEstado() : null;
 
-        return new ClienteResponse(cliente.getId(), cliente.getNombre(), cliente.getUsuario() != null ? cliente.getUsuario().getCorreo() : null, estadoUsuario, cliente.getTelefono(), cliente.getDireccion());
+        return new ClienteResponse(cliente.getId(), cliente.getNombre(), cliente.getCorreo(), estadoUsuario, cliente.getTelefono(), cliente.getDireccion());
+    }
+
+    public void garantizarCuentaActiva(Cliente cliente) {
+        if (cliente.getUsuario() == null) {
+            UsuarioRequest usuarioRequest = new UsuarioRequest(cliente.getNombre(), cliente.getCorreo());
+            UUID idUsuario = usuarioService.crear(usuarioRequest).id();
+            Rol rolCliente = rolRepository.findByNombre("CLIENTE")
+                                .orElseThrow(() -> new RecursoNoEncontradoException("Rol 'CLIENTE' no encontrado."));
+            AsignarRolesRequest asignarRolesRequest = new AsignarRolesRequest(List.of(rolCliente.getId()));
+            usuarioService.asignarRoles(idUsuario, asignarRolesRequest);
+            cliente.setUsuario(usuarioRepository.getReferenceById(idUsuario));
+            clienteRepository.save(cliente);
+        }
+
+        if (cliente.getUsuario().getEstado() == EstadoUsuario.INACTIVO) {
+            cliente.getUsuario().setEstado(EstadoUsuario.ACTIVO);
+            List<String> resultado = new ArrayList<>();
+
+            String contrasena = UUID.randomUUID().toString().substring(0, 8);
+
+            resultado.add(contrasena);
+            resultado.add(passwordEncoder.encode(contrasena));
+
+            //retirar antes de produccion
+            System.out.println("Contraseña generada para el cliente " + cliente.getCorreo() + ": " + resultado.get(0)); 
+
+            cliente.getUsuario().setContrasenaHash(resultado.get(1));
+            cliente.getUsuario().setRequiereCambioContrasena(true);
+
+            usuarioRepository.save(cliente.getUsuario());
+        }
     }
 }
