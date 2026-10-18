@@ -1,10 +1,12 @@
 package com.valoragroup.aplicacion;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.valoragroup.dominio.Cliente;
@@ -91,6 +93,8 @@ public class ClienteService {
             clienteRepository.save(cliente);
         }
 
+        cliente.getUsuario().setFechaExpiracionAcceso(null);
+
         if (cliente.getUsuario().getEstado() == EstadoUsuario.INACTIVO) {
             cliente.getUsuario().setEstado(EstadoUsuario.ACTIVO);
             List<String> resultado = new ArrayList<>();
@@ -107,6 +111,36 @@ public class ClienteService {
             cliente.getUsuario().setRequiereCambioContrasena(true);
 
             usuarioRepository.save(cliente.getUsuario());
+        }
+    }
+
+    public ClienteResponse actualizar(ClienteRequest request, UUID id) {
+        Cliente cliente = clienteRepository.findById(id)
+                            .orElseThrow(() -> new RecursoNoEncontradoException("Cliente no encontrado"));
+
+        cliente.setNombre(request.nombre());
+        cliente.setTelefono(request.telefono());
+        cliente.setCorreo(request.correo());
+        if (cliente.getUsuario() != null) {
+            cliente.getUsuario().setCorreo(request.correo());
+            usuarioRepository.save(cliente.getUsuario());
+        }
+        cliente.setDireccion(request.direccion());
+
+        Cliente guardado = clienteRepository.save(cliente);
+
+        return new ClienteResponse(guardado.getId(), guardado.getNombre(), guardado.getCorreo(), guardado.getUsuario() != null ? guardado.getUsuario().getEstado() : null, guardado.getTelefono(), guardado.getDireccion());
+    }
+
+    @Scheduled (cron = "0 0 0 * * *")
+    public void desactivarClientes() {
+        List<Cliente> clientes = clienteRepository.findAll();
+
+        for (Cliente cliente : clientes) {
+            if (cliente.getUsuario() != null && cliente.getUsuario().getEstado() == EstadoUsuario.ACTIVO && cliente.getUsuario().getFechaExpiracionAcceso() != null && !cliente.getUsuario().getFechaExpiracionAcceso().toLocalDate().isAfter(LocalDate.now())) {
+                cliente.getUsuario().setEstado(EstadoUsuario.INACTIVO);
+                usuarioRepository.save(cliente.getUsuario());
+            }
         }
     }
 }

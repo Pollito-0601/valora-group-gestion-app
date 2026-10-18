@@ -6,6 +6,7 @@ import java.util.UUID;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -45,9 +46,15 @@ public class EmpleadoController {
         return empleadoService.buscarPorId(id);
     }
 
-    @PatchMapping ("/{id}")
+    @PatchMapping ("/{id}/desactivar")
     @PreAuthorize("hasRole('JEFE')")
     public EmpleadoResponse desactivar(@PathVariable UUID id){
         return empleadoService.desactivar(id);
+    }
+
+    @PutMapping ("/{id}")
+    @PreAuthorize ("hasRole('JEFE')")
+    public EmpleadoResponse actualizar(@PathVariable UUID id, @RequestBody @Valid EmpleadoRequest request){
+        return empleadoService.actualizar(request, id);
     }
 }

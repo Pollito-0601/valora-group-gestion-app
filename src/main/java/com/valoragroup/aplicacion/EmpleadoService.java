@@ -65,4 +65,17 @@ public class EmpleadoService {
 
         return new EmpleadoResponse(empleado.getId(), empleado.getUsuario().getNombre(), empleado.getUsuario().getCorreo(), empleado.getUsuario().getEstado().toString(), empleado.getPuesto(), empleado.getTelefono(), empleado.getFechaContratacion());
     }
+
+    public EmpleadoResponse actualizar(EmpleadoRequest request, UUID id){
+        Empleado empleado = empleadoRepository.findById(id)
+                            .orElseThrow(() -> new RecursoNoEncontradoException("Empleado no encontrado con ID: " + id));
+
+        empleado.setPuesto(request.puesto());
+        empleado.setTelefono(request.telefono());
+        empleado.setFechaContratacion(request.fechaContratacion());
+
+        Empleado guardado = empleadoRepository.save(empleado);
+
+        return new EmpleadoResponse(guardado.getId(), guardado.getUsuario().getNombre(), guardado.getUsuario().getCorreo(), guardado.getUsuario().getEstado().toString(), guardado.getPuesto(), guardado.getTelefono(), guardado.getFechaContratacion());
+    }
 }

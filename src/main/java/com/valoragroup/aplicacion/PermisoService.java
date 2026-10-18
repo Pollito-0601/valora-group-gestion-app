@@ -51,4 +51,17 @@ public class PermisoService {
 
         return new PermisoResponse(actualizado.getId(), actualizado.getNombre(), actualizado.getDescripcion(), actualizado.getModulo(), actualizado.getEstado());
     }
+
+    public PermisoResponse actualizar(PermisoRequest request, UUID id){
+        Permiso permiso = permisoRepository.findById(id)
+                            .orElseThrow(() -> new RecursoNoEncontradoException("Permiso no encontrado"));
+
+        permiso.setNombre(request.nombre());
+        permiso.setDescripcion(request.descripcion());
+        permiso.setModulo(request.modulo());
+
+        Permiso actualizado = permisoRepository.save(permiso);
+
+        return new PermisoResponse(actualizado.getId(), actualizado.getNombre(), actualizado.getDescripcion(), actualizado.getModulo(), actualizado.getEstado());
+    }
 }

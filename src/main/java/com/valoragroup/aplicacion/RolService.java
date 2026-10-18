@@ -63,6 +63,18 @@ public class RolService {
         return new RolResponse(actualizado.getId(), actualizado.getNombre(), actualizado.getDescripcion(), actualizado.getEstado());
     }
 
+    public RolResponse actualizar(RolRequest request, UUID id) {
+        Rol rol = rolRepository.findById(id)
+                    .orElseThrow(() -> new RecursoNoEncontradoException("Rol no encontrado"));
+
+        rol.setNombre(request.nombre());
+        rol.setDescripcion(request.descripcion());
+
+        Rol actualizado = rolRepository.save(rol);
+
+        return new RolResponse(actualizado.getId(), actualizado.getNombre(), actualizado.getDescripcion(), actualizado.getEstado());
+    }
+
     @Transactional 
     public void asignarPermisos(UUID rolId, AsignarPermisosRequest request){
         Rol rol = rolRepository.findById(rolId)

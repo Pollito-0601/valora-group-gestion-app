@@ -18,6 +18,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
 
 @RestController
 @RequestMapping("/api/v1/clientes")
@@ -46,9 +47,15 @@ public class ClienteController {
         return clienteService.buscarPorId(id);
     }
 
-    @PatchMapping ("/{id}")
+    @PatchMapping ("/{id}/desactivar")
     @PreAuthorize ("hasRole('JEFE')")
     public ClienteResponse desactivar(@PathVariable UUID id){
         return clienteService.desactivar(id);
+    }
+
+    @PutMapping ("/{id}")
+    @PreAuthorize ("hasAnyRole('JEFE', 'EMPLEADO')")
+    public ClienteResponse actualizar(@PathVariable UUID id, @RequestBody @Valid ClienteRequest request){
+        return clienteService.actualizar(request, id);
     }
 }

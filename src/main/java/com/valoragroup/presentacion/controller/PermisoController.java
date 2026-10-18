@@ -6,6 +6,7 @@ import java.util.UUID;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -49,5 +50,11 @@ public class PermisoController {
     @PreAuthorize("hasRole('JEFE')")
     public PermisoResponse desactivar(@PathVariable UUID id){
         return permisoService.desactivar(id);
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('JEFE')")
+    public PermisoResponse actualizar(@PathVariable UUID id, @RequestBody @Valid PermisoRequest request){
+        return permisoService.actualizar(request, id);
     }
 }

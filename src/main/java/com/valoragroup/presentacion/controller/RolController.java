@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.PutMapping;
 
 import com.valoragroup.aplicacion.RolService;
 import com.valoragroup.presentacion.dto.RolRequest;
@@ -58,5 +59,11 @@ public class RolController {
     public ResponseEntity<Void> asignarPermisos(@PathVariable UUID id, @RequestBody @Valid AsignarPermisosRequest request){
         rolService.asignarPermisos(id, request);
         return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('JEFE')")
+    public RolResponse actualizar(@PathVariable UUID id, @RequestBody @Valid RolRequest request){
+        return rolService.actualizar(request, id);
     }
 }
