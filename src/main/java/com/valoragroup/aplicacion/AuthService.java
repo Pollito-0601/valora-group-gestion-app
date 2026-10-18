@@ -14,6 +14,7 @@ import com.valoragroup.infraestructura.seguridad.UsuarioPrincipal;
 import com.valoragroup.presentacion.dto.CambiarContrasenaRequest;
 import com.valoragroup.presentacion.dto.LoginRequest;
 import com.valoragroup.presentacion.dto.LoginResponse;
+import com.valoragroup.infraestructura.seguridad.TokenBlacklistService;
 
 @Service 
 public class AuthService {
@@ -21,12 +22,14 @@ public class AuthService {
     private final JwtService jwtService;
     private final PasswordEncoder passwordEncoder;
     private final UsuarioRepository usuarioRepository;
+    private final TokenBlacklistService tokenBlacklistService;
 
-    public AuthService(AuthenticationManager authenticationManager, JwtService jwtService, PasswordEncoder passwordEncoder, UsuarioRepository usuarioRepository) {
+    public AuthService(AuthenticationManager authenticationManager, JwtService jwtService, PasswordEncoder passwordEncoder, UsuarioRepository usuarioRepository, TokenBlacklistService tokenBlacklistService) {
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
         this.passwordEncoder = passwordEncoder;
         this.usuarioRepository = usuarioRepository;
+        this.tokenBlacklistService = tokenBlacklistService;
     }
 
     public LoginResponse login (LoginRequest request){
@@ -54,5 +57,11 @@ public class AuthService {
         usuario.setRequiereCambioContrasena(false);
 
         usuarioRepository.save(usuario);
+    }
+
+    public void logout(String bearerHeader) {
+        if (bearerHeader != null && bearerHeader.startsWith("Bearer ")) {
+            tokenBlacklistService.addTokenToBlacklist(bearerHeader.substring(7));
+        }
     }
 }

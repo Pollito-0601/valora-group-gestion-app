@@ -2,11 +2,11 @@ package com.valoragroup.infraestructura.seguridad;
 
 import java.io.IOException;
 
-import org.springframework.web.filter.OncePerRequestFilter;
-import org.springframework.stereotype.Component;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -18,10 +18,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final UsuarioDetallesService usuarioDetallesService;
+    private final TokenBlacklistService tokenBlacklistService;
 
-    public JwtAuthenticationFilter(JwtService jwtService, UsuarioDetallesService usuarioDetallesService) {
+    public JwtAuthenticationFilter(JwtService jwtService, UsuarioDetallesService usuarioDetallesService, TokenBlacklistService tokenBlacklistService) {
         this.jwtService = jwtService;
         this.usuarioDetallesService = usuarioDetallesService;
+        this.tokenBlacklistService = tokenBlacklistService;
     }
 
     @Override
@@ -34,6 +36,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         String token = encabezado.substring(7);
+
+        if (tokenBlacklistService.estaRevocado(token)) {
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.setContentType("application/json");
+                response.getWriter().write("""
+                    {"mensaje": "Token inválido o expirado.", "codigoEstado": 401}
+                """);
+                return;
+        }
 
         try {
             
@@ -65,12 +76,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             }
         } catch (Exception e) {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                response.setContentType("application/json");
-                response.getWriter().write("""
-                        {"mensaje": "Token inválido o expirado.", "codigoEstado": 401}
-                """);
-                return;
-            }
+            response.setContentType("application/json");
+            response.getWriter().write("""
+                    {"mensaje": "Token inválido o expirado.", "codigoEstado": 401}
+            """);
+            return;
+        }
 
         filterChain.doFilter(request, response);
     }

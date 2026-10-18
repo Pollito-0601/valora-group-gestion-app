@@ -2,8 +2,11 @@ package com.valoragroup.presentacion.controller;
 
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+
 import jakarta.validation.Valid;
 
 import com.valoragroup.aplicacion.AuthService;
@@ -29,5 +32,11 @@ public class AuthController {
     @PostMapping ("/cambiar-contrasena")
     public void cambiarContrasena(@RequestBody @Valid CambiarContrasenaRequest request){
         authService.cambiarContrasena(request);
+    }
+
+    @PostMapping("/logout")
+    @PreAuthorize ("isAuthenticated()")
+    public void logout(@RequestHeader("Authorization") String authHeader) {
+        authService.logout(authHeader);
     }
 }
