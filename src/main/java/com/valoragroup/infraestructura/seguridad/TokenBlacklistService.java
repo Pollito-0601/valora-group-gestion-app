@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class TokenBlacklistService {
 
-    public static final ConcurrentHashMap<String, Instant> blacklist = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<String, Instant> blacklist = new ConcurrentHashMap<>();
     private final JwtService jwtService;
 
     public TokenBlacklistService(JwtService jwtService){

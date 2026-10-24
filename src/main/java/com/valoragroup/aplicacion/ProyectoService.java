@@ -97,7 +97,7 @@ public class ProyectoService {
 
         validarTransicion(proyecto.getEstado(), request);
 
-        if (request.estado() == EstadoProyecto.PENDIENTE || request.estado() == EstadoProyecto.EN_PROGRESO){
+        if (proyecto.getEstado() == EstadoProyecto.CANCELADO && (request.estado() == EstadoProyecto.PENDIENTE || request.estado() == EstadoProyecto.EN_PROGRESO)){
             clienteService.garantizarCuentaActiva(proyecto.getCliente());
         }
 
