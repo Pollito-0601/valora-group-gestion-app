@@ -54,6 +54,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 UserDetails usuarioDetalles = usuarioDetallesService.loadUserByUsername(correo);
 
                 if (jwtService.esTokenValido(token, usuarioDetalles.getUsername())){
+                    
+                    if (!usuarioDetalles.isEnabled()){
+                        response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                        response.setContentType("application/json");
+                        response.getWriter().write("""
+                                {"mensaje": "Usuario inactivo. Contacte a un administrador.", "codigoEstado": 403}
+                        """);
+                        return;
+                    }
+
                     UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(usuarioDetalles, null, usuarioDetalles.getAuthorities());
                     SecurityContextHolder.getContext().setAuthentication(authToken);
                         

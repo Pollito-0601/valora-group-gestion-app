@@ -4,6 +4,7 @@ import com.valoragroup.dominio.Usuario;
 
 import java.util.Date;
 import java.util.UUID;
+import java.time.Instant;
 
 import javax.crypto.SecretKey;
 
@@ -60,5 +61,9 @@ public class JwtService {
 
     private boolean estaExpirado(String token) {
         return extraerClaims(token).getExpiration().before(new Date());
+    }
+
+    public Instant extraerFechaExpiracion(String token) {
+        return extraerClaims(token).getExpiration().toInstant();
     }
 }

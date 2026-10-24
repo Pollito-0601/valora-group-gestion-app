@@ -5,9 +5,10 @@ import java.util.List;
 
 import com.valoragroup.infraestructura.persistencia.UsuarioRepository;
 import com.valoragroup.infraestructura.persistencia.UsuarioRolRepository;
-
 import com.valoragroup.dominio.RolPermiso;
 import com.valoragroup.infraestructura.persistencia.RolPermisoRepository;
+import com.valoragroup.dominio.enums.EstadoRol;
+import com.valoragroup.dominio.enums.EstadoPermiso;
 
 import org.springframework.stereotype.Service;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -37,9 +38,14 @@ public class UsuarioDetallesService implements UserDetailsService {
                 .stream()
                 .flatMap(usuarioRol -> {
                     List<SimpleGrantedAuthority> authorities = new ArrayList<>();
+                    if(usuarioRol.getRol().getEstado() == EstadoRol.INACTIVO){
+                        return authorities.stream();
+                    }
                     authorities.add(new SimpleGrantedAuthority("ROLE_" + usuarioRol.getRol().getNombre()));
                     for (RolPermiso rolPermiso : rolPermisoRepository.findByRolId(usuarioRol.getRol().getId())) {
-                        authorities.add(new SimpleGrantedAuthority(rolPermiso.getPermiso().getNombre()));
+                        if(rolPermiso.getPermiso().getEstado() == EstadoPermiso.ACTIVO){
+                            authorities.add(new SimpleGrantedAuthority(rolPermiso.getPermiso().getNombre()));
+                        }
                     };
                     return authorities.stream();
                 })

@@ -30,6 +30,7 @@ public class AuthController {
     }
 
     @PostMapping ("/cambiar-contrasena")
+    @PreAuthorize ("isAuthenticated()")
     public void cambiarContrasena(@RequestBody @Valid CambiarContrasenaRequest request){
         authService.cambiarContrasena(request);
     }
