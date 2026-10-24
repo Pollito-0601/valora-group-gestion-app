@@ -2,13 +2,17 @@ package com.valoragroup.presentacion.controller;
 
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+
 import jakarta.validation.Valid;
 
 import com.valoragroup.aplicacion.AuthService;
 import com.valoragroup.presentacion.dto.LoginRequest;
 import com.valoragroup.presentacion.dto.LoginResponse;
+import com.valoragroup.presentacion.dto.CambiarContrasenaRequest;
 
 @RestController
 @RequestMapping ("/api/v1/auth")
@@ -23,5 +27,17 @@ public class AuthController {
     public LoginResponse login(@RequestBody @Valid LoginRequest request){
         LoginResponse response = authService.login(request);
         return response;
+    }
+
+    @PostMapping ("/cambiar-contrasena")
+    @PreAuthorize ("isAuthenticated()")
+    public void cambiarContrasena(@RequestBody @Valid CambiarContrasenaRequest request){
+        authService.cambiarContrasena(request);
+    }
+
+    @PostMapping("/logout")
+    @PreAuthorize ("isAuthenticated()")
+    public void logout(@RequestHeader("Authorization") String authHeader) {
+        authService.logout(authHeader);
     }
 }
