@@ -19,6 +19,8 @@ import com.valoragroup.infraestructura.persistencia.RolRepository;
 import com.valoragroup.presentacion.dto.AsignarRolesRequest;
 import com.valoragroup.dominio.Rol;
 import com.valoragroup.dominio.UsuarioRol;
+import com.valoragroup.infraestructura.email.EmailService;
+import com.valoragroup.infraestructura.seguridad.PasswordService;
 
 @Service
 public class UsuarioService {
@@ -26,12 +28,14 @@ public class UsuarioService {
     private final UsuarioRolRepository usuarioRolRepository;
     private final RolRepository rolRepository;
     private final PasswordEncoder passwordEncoder;
+    private final EmailService emailService;
 
-    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder, UsuarioRolRepository usuarioRolRepository, RolRepository rolRepository) {
+    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder, UsuarioRolRepository usuarioRolRepository, RolRepository rolRepository, EmailService emailService) {
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
         this.usuarioRolRepository = usuarioRolRepository;
         this.rolRepository = rolRepository;
+        this.emailService = emailService;
     }
 
     public UsuarioResponse crear(UsuarioRequest request) {
@@ -41,12 +45,11 @@ public class UsuarioService {
 
         List<String> contrasenaHashAleatoria = generarContrasenaAleatoria();
 
-        //Quitar antes de subir a producción
-        System.out.println("Contraseña generada para el usuario " + request.correo() + ": " + contrasenaHashAleatoria.get(0));
-
         Usuario usuario = new Usuario(request.nombre(), request.correo(), contrasenaHashAleatoria.get(1));
 
         Usuario guardado = usuarioRepository.save(usuario);
+
+        emailService.enviarContrasena(request.correo(), contrasenaHashAleatoria.get(0));
 
         return new UsuarioResponse(guardado.getId(), guardado.getNombre(), guardado.getCorreo(), guardado.getEstado(), guardado.isRequiereCambioContrasena(), guardado.getFechaExpiracionAcceso());
     }
@@ -54,7 +57,7 @@ public class UsuarioService {
     private List<String> generarContrasenaAleatoria() {
         List<String> resultado = new ArrayList<>();
 
-        String contrasena = UUID.randomUUID().toString().substring(0, 8);
+        String contrasena = PasswordService.generarConstrasena();
 
         resultado.add(contrasena);
         resultado.add(passwordEncoder.encode(contrasena));

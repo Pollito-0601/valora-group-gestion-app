@@ -15,6 +15,18 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+  
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
 
 server:
   port: ${SERVER_PORT:8080}
@@ -24,5 +36,5 @@ app:
     secret: ${JWT_SECRET}
     expiracion-minutos: 60
   admin:
-    email: ${ADMIN_EMAIL:admin@valoragroup.com}
-    password: ${ADMIN_PASSWORD:admin}
+    email: ${ADMIN_EMAIL}
+    password: ${ADMIN_PASSWORD}

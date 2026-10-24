@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.security.SecureRandom;
 
 import org.springframework.stereotype.Service;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -19,6 +20,8 @@ import com.valoragroup.presentacion.dto.UsuarioRequest;
 import com.valoragroup.presentacion.dto.AsignarRolesRequest;
 import com.valoragroup.infraestructura.persistencia.RolRepository;
 import com.valoragroup.dominio.Rol;
+import com.valoragroup.infraestructura.email.EmailService;
+import com.valoragroup.infraestructura.seguridad.PasswordService;;
 
 @Service 
 public class ClienteService {
@@ -27,13 +30,15 @@ public class ClienteService {
     private final RolRepository rolRepository;
     private final UsuarioService usuarioService;
     private final PasswordEncoder passwordEncoder;
+    private final EmailService emailService;
 
-    public ClienteService(ClienteRepository clienteRepository, UsuarioRepository usuarioRepository, RolRepository rolRepository, UsuarioService usuarioService, PasswordEncoder passwordEncoder) {
+    public ClienteService(ClienteRepository clienteRepository, UsuarioRepository usuarioRepository, RolRepository rolRepository, UsuarioService usuarioService, PasswordEncoder passwordEncoder, EmailService emailService) {
         this.clienteRepository = clienteRepository;
         this.usuarioRepository = usuarioRepository;
         this.usuarioService = usuarioService;
         this.rolRepository = rolRepository;
         this.passwordEncoder = passwordEncoder;
+        this.emailService = emailService;
     }
 
     public ClienteResponse crear(ClienteRequest request){
@@ -99,18 +104,17 @@ public class ClienteService {
             cliente.getUsuario().setEstado(EstadoUsuario.ACTIVO);
             List<String> resultado = new ArrayList<>();
 
-            String contrasena = UUID.randomUUID().toString().substring(0, 8);
+            String contrasena = PasswordService.generarConstrasena();
 
             resultado.add(contrasena);
             resultado.add(passwordEncoder.encode(contrasena));
-
-            //retirar antes de produccion
-            System.out.println("Contraseña generada para el cliente " + cliente.getCorreo() + ": " + resultado.get(0)); 
 
             cliente.getUsuario().setContrasenaHash(resultado.get(1));
             cliente.getUsuario().setRequiereCambioContrasena(true);
 
             usuarioRepository.save(cliente.getUsuario());
+
+            emailService.enviarContrasena(cliente.getCorreo(), resultado.get(0));
         }
     }
 
