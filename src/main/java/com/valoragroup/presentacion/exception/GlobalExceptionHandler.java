@@ -11,6 +11,7 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.security.authentication.DisabledException;
 
 import com.valoragroup.aplicacion.RecursoNoEncontradoException;
 import com.valoragroup.aplicacion.OperacionInvalidaException;
@@ -18,8 +19,13 @@ import com.valoragroup.presentacion.dto.ErrorResponse;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<ErrorResponse> manejarCredencialesInvalidas(HttpServletRequest request) {
@@ -32,7 +38,7 @@ public class GlobalExceptionHandler {
         String mensaje = ex.getBindingResult().getFieldErrors().stream()
                 .map(error -> error.getField() + ": " + error.getDefaultMessage())
                 .reduce((msg1, msg2) -> msg1 + ", " + msg2)
-                .orElse("Argumentos inválidos");
+                .orElse("Argumentos invalidos");
 
         ErrorResponse error = new ErrorResponse(mensaje, LocalDateTime.now(), request.getRequestURI(), 400);
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
@@ -46,6 +52,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler (Exception.class)
     public ResponseEntity<ErrorResponse> manejarExcepcionGenerica(Exception ex, HttpServletRequest request) {
+        log.error("Error inesperado en {} {}", request.getMethod(), request.getRequestURI(), ex);
         ErrorResponse error = new ErrorResponse("Ocurrió un error inesperado", LocalDateTime.now(), request.getRequestURI(), 500);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
     }
@@ -72,5 +79,11 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> manejarHttpStatusNotReadable(HttpMessageNotReadableException ex, HttpServletRequest request) {
         ErrorResponse error = new ErrorResponse(ex.getMessage(), LocalDateTime.now(), request.getRequestURI(), 400);
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+    }
+
+    @ExceptionHandler (DisabledException.class)
+    public ResponseEntity<ErrorResponse> manejarCuentaDeshabilitada(HttpServletRequest request) {
+        ErrorResponse error = new ErrorResponse("La cuenta para este usuario s encuentra inactiva o deshabilitada. Si se trata de un error, contacte a un administrador.", LocalDateTime.now(), request.getRequestURI(), 403);
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(error);
     }
 }
