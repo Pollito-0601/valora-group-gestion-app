@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.UUID;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -67,13 +68,13 @@ public class ProyectoService {
 
         Proyecto guardado = proyectoRepository.save(proyecto);
 
-        return new ProyectoResponse(guardado.getId(), guardado.getNombre(), guardado.getDescripcion(), guardado.getCliente().getId(), guardado.getCliente().getNombre(), guardado.getEmpleadoResponsable().getId(), guardado.getEmpleadoResponsable().getUsuario().getNombre(), guardado.getEstado(), guardado.getPorcentajeProgreso(), guardado.getFechaInicio(), guardado.getFechaFinEstimada(), guardado.getFechaFinReal(), guardado.getFechaCreacion(), guardado.getFechaActualizacion());
+        return mapearProyectoResponse(guardado);
     }
 
     public List<ProyectoResponse> listarTodos() {
         return proyectoRepository.findAll()
                 .stream()
-                .map(proyecto -> new ProyectoResponse(proyecto.getId(), proyecto.getNombre(), proyecto.getDescripcion(), proyecto.getCliente().getId(), proyecto.getCliente().getNombre(), proyecto.getEmpleadoResponsable().getId(), proyecto.getEmpleadoResponsable().getUsuario().getNombre(), proyecto.getEstado(), proyecto.getPorcentajeProgreso(), proyecto.getFechaInicio(), proyecto.getFechaFinEstimada(), proyecto.getFechaFinReal(), proyecto.getFechaCreacion(), proyecto.getFechaActualizacion()))
+                .map(proyecto -> mapearProyectoResponse(proyecto))
                 .toList();
     }
 
@@ -81,7 +82,7 @@ public class ProyectoService {
         Proyecto proyecto = proyectoRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Proyecto no encontrado con ID: " + id));
 
-        return new ProyectoResponse(proyecto.getId(), proyecto.getNombre(), proyecto.getDescripcion(), proyecto.getCliente().getId(), proyecto.getCliente().getNombre(), proyecto.getEmpleadoResponsable().getId(), proyecto.getEmpleadoResponsable().getUsuario().getNombre(), proyecto.getEstado(), proyecto.getPorcentajeProgreso(), proyecto.getFechaInicio(), proyecto.getFechaFinEstimada(), proyecto.getFechaFinReal(), proyecto.getFechaCreacion(), proyecto.getFechaActualizacion());
+        return mapearProyectoResponse(proyecto);
     }
 
     public ProyectoClienteResponse buscarMiProyectoPorId(UUID id) {
@@ -95,6 +96,10 @@ public class ProyectoService {
                 .orElseThrow(() -> new RecursoNoEncontradoException("Proyecto no encontrado con ID: " + id));
 
         validarTransicion(proyecto.getEstado(), request);
+
+        if (request.estado() == EstadoProyecto.PENDIENTE || request.estado() == EstadoProyecto.EN_PROGRESO){
+            clienteService.garantizarCuentaActiva(proyecto.getCliente());
+        }
 
         proyecto.setEstado(request.estado());
         proyecto.setPorcentajeProgreso(request.porcentajeProgreso());
@@ -114,7 +119,7 @@ public class ProyectoService {
             usuarioRepository.save(actualizado.getCliente().getUsuario());
         }
 
-        return new ProyectoResponse(actualizado.getId(), actualizado.getNombre(), actualizado.getDescripcion(), actualizado.getCliente().getId(), actualizado.getCliente().getNombre(), actualizado.getEmpleadoResponsable().getId(), actualizado.getEmpleadoResponsable().getUsuario().getNombre(), actualizado.getEstado(), actualizado.getPorcentajeProgreso(), actualizado.getFechaInicio(), actualizado.getFechaFinEstimada(), actualizado.getFechaFinReal(), actualizado.getFechaCreacion(), actualizado.getFechaActualizacion());
+        return mapearProyectoResponse(actualizado);
     }
 
     private Usuario obtenerUsuarioAutenticado() {
@@ -159,8 +164,12 @@ public class ProyectoService {
     }
 
     public boolean esClienteDelProyecto(UUID idProyecto, UUID idUsuario) {
-        Proyecto proyecto = proyectoRepository.findById(idProyecto)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Proyecto no encontrado con ID: " + idProyecto));
+        Optional<Proyecto> proyectoOpt = proyectoRepository.findById(idProyecto);
+        if (proyectoOpt.isEmpty()) {
+            return false;
+        }
+
+        Proyecto proyecto = proyectoOpt.get();
         if (proyecto.getCliente().getUsuario() == null) {
             return false;
         }
@@ -193,6 +202,7 @@ public class ProyectoService {
         return false;
     }
 
+    @Transactional
     public ProyectoResponse actualizar(ProyectoRequest request, UUID id) {
         Proyecto proyecto = proyectoRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Proyecto no encontrado con ID: " + id));
@@ -211,6 +221,10 @@ public class ProyectoService {
 
         Proyecto guardar = proyectoRepository.save(proyecto);
 
-        return new ProyectoResponse(guardar.getId(), guardar.getNombre(), guardar.getDescripcion(), guardar.getCliente().getId(), guardar.getCliente().getNombre(), guardar.getEmpleadoResponsable().getId(), guardar.getEmpleadoResponsable().getUsuario().getNombre(), guardar.getEstado(), guardar.getPorcentajeProgreso(), guardar.getFechaInicio(), guardar.getFechaFinEstimada(), guardar.getFechaFinReal(), guardar.getFechaCreacion(), guardar.getFechaActualizacion());
+        return mapearProyectoResponse(guardar);
+    }
+
+    private ProyectoResponse mapearProyectoResponse(Proyecto p){
+        return new ProyectoResponse(p.getId(), p.getNombre(), p.getDescripcion(), p.getCliente().getId(), p.getCliente().getNombre(), p.getEmpleadoResponsable().getId(), p.getEmpleadoResponsable().getUsuario().getNombre(), p.getEstado(), p.getPorcentajeProgreso(), p.getFechaInicio(), p.getFechaFinEstimada(), p.getFechaFinReal(), p.getFechaCreacion(), p.getFechaActualizacion());
     }
 }

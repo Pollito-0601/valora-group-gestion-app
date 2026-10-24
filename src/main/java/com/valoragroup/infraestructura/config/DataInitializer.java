@@ -38,7 +38,7 @@ public class DataInitializer implements CommandLineRunner {
     public void run(String... args) throws Exception {
         if (!usuarioRepository.existsByCorreo(adminEmail)) {
             Rol adminRol = rolRepository.findByNombre("JEFE")
-                                        .orElseThrow(()-> new RecursoNoEncontradoException("El rol ADMIN no existe en la base de datos."));
+                                        .orElseThrow(()-> new RecursoNoEncontradoException("El rol JEFE no existe en la base de datos."));
             Usuario adminUsuario = new Usuario("Administrador", adminEmail, passwordEncoder.encode(adminPassword));
             usuarioRepository.save(adminUsuario);
             UsuarioRol usuarioRol = new UsuarioRol(adminUsuario, adminRol);
