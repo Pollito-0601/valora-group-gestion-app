@@ -6,7 +6,7 @@ const { t, locale } = Astro.props;
 ---
 <BaseLayout title={t.changePasswordTitle}>
   <main class="auth-page">
-    <section class="auth-brand" aria-label="Valora Group"><a class="auth-brand-mark" href={getLocalizedPath(locale, '/')}><img src="/valora-logo.png" alt="" /><span>VALORA GROUP</span></a><div class="auth-brand-content"><span class="auth-eyebrow">{t.loginEyebrow}</span><h1>{t.loginHeadline}</h1><p>{t.loginSupporting}</p></div><div class="auth-footnote">© {new Date().getFullYear()} Valora Group</div></section>
+    <section class="auth-brand" aria-label="Valora Group"><a class="auth-brand-mark" href={getLocalizedPath(locale, '/')}><img class="auth-brand-icon" src="/favicon.svg" alt="" width="36" height="36" /><img class="auth-brand-name" src="/Valora-nombre.svg" alt="Valora Group" height="24" /></a><div class="auth-brand-content"><span class="auth-eyebrow">{t.loginEyebrow}</span><h1>{t.loginHeadline}</h1><p>{t.loginSupporting}</p></div><div class="auth-footnote">© {new Date().getFullYear()} Valora Group</div></section>
     <section class="auth-panel"><div class="auth-form-wrap"><div class="page-kicker">{t.secureAccess}</div><h2>{t.changePasswordTitle}</h2><p class="auth-subtitle">{t.changePasswordDescription}</p>
       <div id="error-message" class="auth-alert" role="alert" hidden></div>
       <button type="button" class="secondary-button" data-retry-profile hidden>{t.retry}</button>

@@ -36,8 +36,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .auth-brand::before, .auth-brand::after { position: absolute; content: ""; border: 1px solid rgb(255 255 255 / 10%); border-radius: 50%; pointer-events: none; }
 .auth-brand::before { width: 620px; height: 620px; right: -180px; top: -180px; box-shadow: 0 0 0 56px rgb(255 255 255 / 3%), 0 0 0 112px rgb(255 255 255 / 2%); }
 .auth-brand::after { width: 260px; height: 260px; right: 12%; bottom: -130px; background: rgb(200 155 60 / 10%); }
-.auth-brand-mark { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 750; letter-spacing: .14em; }
-.auth-brand-mark img { width: 42px; height: 42px; object-fit: contain; }
+.auth-brand-mark { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; }
+.auth-brand-icon { width: 38px; height: 38px; object-fit: contain; flex-shrink: 0; }
+.auth-brand-name { height: 24px; width: auto; max-width: 170px; object-fit: contain; }
 .auth-brand-content { position: relative; z-index: 1; max-width: 580px; margin: 10vh auto; }
 .auth-eyebrow { color: #e0ba6a; font-size: 11px; font-weight: 750; letter-spacing: .2em; }
 .auth-brand-content h1 { max-width: 570px; margin: 22px 0 18px; font-family: Georgia, "Times New Roman", serif; font-size: clamp(42px, 5.2vw, 72px); font-weight: 400; line-height: 1.04; letter-spacing: -.045em; }
@@ -71,7 +72,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .sidebar { position: fixed; z-index: 30; inset: 0 auto 0 0; display: flex; width: 250px; flex-direction: column; padding: 26px 16px 16px; border-right: 1px solid var(--line); background: #fff; transition: transform .22s ease; }
 .brand-lockup { display: flex; align-items: center; gap: 11px; padding: 0 10px 28px; text-decoration: none; }
 .brand-mark { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 11px; background: #172331; color: #e1b55b; font-family: Georgia, serif; font-size: 21px; }
-.brand-logo { width: 40px; height: 40px; object-fit: contain; }
+.brand-logo { width: 34px; height: 34px; object-fit: contain; flex-shrink: 0; }
+.brand-name-svg { height: 20px; width: auto; max-width: 140px; object-fit: contain; }
 .brand-name { color: #182331; font-size: 13px; font-weight: 780; letter-spacing: .12em; }
 .brand-caption { margin-top: 3px; color: #98a2b3; font-size: 10px; letter-spacing: .11em; }
 .nav-section-label { padding: 8px 11px 9px; color: #98a2b3; font-size: 10px; font-weight: 750; letter-spacing: .11em; text-transform: uppercase; }
