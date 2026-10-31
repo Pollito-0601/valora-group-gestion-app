@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getLocalizedPath } from '../../scripts/i18n.js';
+import { Eye, ArrowRight } from 'lucide-astro';
+const { t, locale } = Astro.props;
+---
+<BaseLayout title={t.changePasswordTitle}>
+  <main class="auth-page">
+    <section class="auth-brand" aria-label="Valora Group"><a class="auth-brand-mark" href={getLocalizedPath(locale, '/')}><img src="/valora-logo.png" alt="" /><span>VALORA GROUP</span></a><div class="auth-brand-content"><span class="auth-eyebrow">{t.loginEyebrow}</span><h1>{t.loginHeadline}</h1><p>{t.loginSupporting}</p></div><div class="auth-footnote">© {new Date().getFullYear()} Valora Group</div></section>
+    <section class="auth-panel"><div class="auth-form-wrap"><div class="page-kicker">{t.secureAccess}</div><h2>{t.changePasswordTitle}</h2><p class="auth-subtitle">{t.changePasswordDescription}</p>
+      <div id="error-message" class="auth-alert" role="alert" hidden></div>
+      <form id="change-password-form" data-err-incorrect-password={t.IncorrectPassword} data-err-mismatch={t.passwordMismatchError} data-err-generic={t.unexpectedError}>
+        <div class="auth-field"><label for="actual">{t.password}</label><input type="password" id="actual" required autocomplete="current-password" /></div>
+        <div class="auth-field"><label for="nueva">{t.newPassword}</label><div class="password-wrap"><input type="password" id="nueva" minlength="8" required autocomplete="new-password" /><button type="button" class="password-toggle" data-show-password="nueva" aria-label={t.password}><Eye size={17} /></button></div></div>
+        <div class="auth-field"><label for="confirmar">{t.confirmPassword}</label><input type="password" id="confirmar" minlength="8" required autocomplete="new-password" /></div>
+        <button class="primary-button auth-submit" type="submit" id="submit-button">{t.changePasswordButton}<ArrowRight size={16} /></button>
+      </form>
+    </div></section>
+  </main>
+</BaseLayout>
+<script>
+  import { auth } from '../../scripts/auth.js';
+  const form = document.getElementById('change-password-form');
+  const errorBanner = document.getElementById('error-message');
+  const submit = document.getElementById('submit-button');
+  const show = document.querySelector('[data-show-password]');
+  const input = document.getElementById('nueva');
+  show?.addEventListener('click', () => { input.type = input.type === 'password' ? 'text' : 'password'; });
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault(); errorBanner.hidden = true;
+    const actual = document.getElementById('actual').value;
+    const nueva = document.getElementById('nueva').value;
+    const confirmar = document.getElementById('confirmar').value;
+    if (nueva !== confirmar) { errorBanner.textContent = form.dataset.errMismatch; errorBanner.hidden = false; return; }
+    submit.disabled = true;
+    try {
+      await auth.cambiarContrasena(actual, nueva);
+      const locale = document.documentElement.lang || 'es';
+      const path = auth.getRole() === 'CLIENTE' ? '/mis-proyectos' : '/dashboard';
+      window.location.href = locale === 'es' ? path : `/${locale}${path}`;
+    } catch (error) {
+      errorBanner.textContent = error.status === 400 ? form.dataset.errIncorrectPassword : error.message || form.dataset.errGeneric;
+      errorBanner.hidden = false;
+    } finally { submit.disabled = false; }
+  });
+</script>

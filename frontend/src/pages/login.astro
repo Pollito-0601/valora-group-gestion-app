@@ -1,0 +1,8 @@
+---
+import LoginPage from '../components/pages/loginPage.astro';
+import { getDictionary, getLocale } from '../scripts/i18n.js';
+
+const locale = getLocale(Astro.currentLocale);
+const t = getDictionary(locale);
+---
+<LoginPage t={t} locale={locale}></LoginPage>

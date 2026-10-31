@@ -1,0 +1,6 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Valora Group"><main class="auth-panel" style="min-height:100vh"><p>Valora Group</p><a href="/login">Continue to sign in</a></main></BaseLayout>
+<script>window.location.replace(localStorage.getItem('token') ? '/dashboard' : '/login');</script>
