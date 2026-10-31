@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getLocalizedPath } from '../scripts/i18n.js';
-import { LayoutDashboard, FolderKanban, UsersRound, UserRound, ContactRound, ShieldCheck, KeyRound, Menu, LogOut } from 'lucide-astro';
+import { LayoutDashboard, FolderKanban, UsersRound, UserRound, ContactRound, ShieldCheck, KeyRound, Menu, LogOut, Sun, Moon } from 'lucide-astro';
 import { getLocale } from '../scripts/i18n.js';
 
 const { t, locale, view, title, description } = Astro.props;
@@ -56,6 +56,7 @@ const locales = [{ code: 'es', label: 'ES' }, { code: 'en', label: 'EN' }, { cod
           <select class="language-select" id="language-select" data-language-select>
             {locales.map((item) => <option value={getLocalizedPath(item.code, Astro.url.pathname)} selected={item.code === currentLocale}>{item.label}</option>)}
           </select>
+          <button type="button" class="icon-button theme-toggle" data-theme-toggle title={t.themeToggle} aria-label={t.themeToggle}><Sun size={16} class="icon-sun" /><Moon size={16} class="icon-moon" /></button>
           <button type="button" class="icon-button" data-logout title={t.logout} aria-label={t.logout}><LogOut size={16} /></button>
         </div>
       </header>
@@ -95,6 +96,15 @@ const locales = [{ code: 'es', label: 'ES' }, { code: 'en', label: 'EN' }, { cod
         link.toggleAttribute('hidden', !allowed.includes(role));
       });
     }
+    shell.querySelectorAll('[data-theme-toggle]').forEach((btn) => btn.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme') || (document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      document.documentElement.classList.toggle('dark', next === 'dark');
+      localStorage.setItem('valora-theme', next);
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', next === 'dark' ? '#0b121e' : '#f6f7f9');
+    }));
     shell.querySelector('[data-menu-toggle]')?.addEventListener('click', () => shell.querySelector('.sidebar')?.classList.toggle('open'));
     shell.querySelector('[data-logout]')?.addEventListener('click', () => auth.logout());
     shell.querySelector('[data-language-select]')?.addEventListener('change', (event) => { window.location.href = event.target.value; });
