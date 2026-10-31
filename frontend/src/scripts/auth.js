@@ -52,7 +52,15 @@ async function detectRole() {
   } catch (error) {
     if (error.status !== 403) throw error;
   }
-  await api.get('/proyectos');
+  try {
+    await api.get('/proyectos');
+  } catch (error) {
+    if (error.status === 403) {
+      error.code = 'PROFILE_UNRESOLVED';
+      error.message = 'PROFILE_UNRESOLVED';
+    }
+    throw error;
+  }
   return 'EMPLEADO';
 }
 
@@ -67,9 +75,17 @@ export const auth = {
     });
     const data = await readResponse(response);
     this.setSession(data.token);
-    try { data.rol = await detectRole(); localStorage.setItem('valora-role', data.rol); }
+    // Temporary-password accounts may call only the password-change endpoint.
+    // Resolve their role only after that required change has completed.
+    if (data.requiereCambioContrasena) return data;
+    try { data.rol = await this.resolveRole(); }
     catch (error) { localStorage.removeItem('token'); throw error; }
     return data;
+  },
+  async resolveRole() {
+    const role = await detectRole();
+    localStorage.setItem('valora-role', role);
+    return role;
   },
   async cambiarContrasena(contrasenaActual, nuevaContrasena) {
     if (!this.getToken()) throw new Error('No hay una sesión activa');

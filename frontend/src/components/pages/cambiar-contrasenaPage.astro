@@ -9,7 +9,8 @@ const { t, locale } = Astro.props;
     <section class="auth-brand" aria-label="Valora Group"><a class="auth-brand-mark" href={getLocalizedPath(locale, '/')}><img src="/valora-logo.png" alt="" /><span>VALORA GROUP</span></a><div class="auth-brand-content"><span class="auth-eyebrow">{t.loginEyebrow}</span><h1>{t.loginHeadline}</h1><p>{t.loginSupporting}</p></div><div class="auth-footnote">© {new Date().getFullYear()} Valora Group</div></section>
     <section class="auth-panel"><div class="auth-form-wrap"><div class="page-kicker">{t.secureAccess}</div><h2>{t.changePasswordTitle}</h2><p class="auth-subtitle">{t.changePasswordDescription}</p>
       <div id="error-message" class="auth-alert" role="alert" hidden></div>
-      <form id="change-password-form" data-err-incorrect-password={t.IncorrectPassword} data-err-mismatch={t.passwordMismatchError} data-err-generic={t.unexpectedError}>
+      <button type="button" class="secondary-button" data-retry-profile hidden>{t.retry}</button>
+      <form id="change-password-form" data-err-profile={t.profileError} data-err-incorrect-password={t.IncorrectPassword} data-err-mismatch={t.passwordMismatchError} data-err-generic={t.unexpectedError}>
         <div class="auth-field"><label for="actual">{t.password}</label><input type="password" id="actual" required autocomplete="current-password" /></div>
         <div class="auth-field"><label for="nueva">{t.newPassword}</label><div class="password-wrap"><input type="password" id="nueva" minlength="8" required autocomplete="new-password" /><button type="button" class="password-toggle" data-show-password="nueva" aria-label={t.password}><Eye size={17} /></button></div></div>
         <div class="auth-field"><label for="confirmar">{t.confirmPassword}</label><input type="password" id="confirmar" minlength="8" required autocomplete="new-password" /></div>
@@ -35,12 +36,33 @@ const { t, locale } = Astro.props;
     submit.disabled = true;
     try {
       await auth.cambiarContrasena(actual, nueva);
+      let role;
+      try { role = await auth.resolveRole(); }
+      catch (error) {
+        errorBanner.textContent = form.dataset.errProfile;
+        errorBanner.hidden = false;
+        document.querySelector('[data-retry-profile]')?.removeAttribute('hidden');
+        console.error('Valora profile detection failed after password change', error);
+        return;
+      }
       const locale = document.documentElement.lang || 'es';
-      const path = auth.getRole() === 'CLIENTE' ? '/mis-proyectos' : '/dashboard';
+      const path = role === 'CLIENTE' ? '/mis-proyectos' : '/dashboard';
       window.location.href = locale === 'es' ? path : `/${locale}${path}`;
     } catch (error) {
       errorBanner.textContent = error.status === 400 ? form.dataset.errIncorrectPassword : error.message || form.dataset.errGeneric;
       errorBanner.hidden = false;
     } finally { submit.disabled = false; }
+  });
+  document.querySelector('[data-retry-profile]')?.addEventListener('click', async () => {
+    try {
+      const role = await auth.resolveRole();
+      const locale = document.documentElement.lang || 'es';
+      const path = role === 'CLIENTE' ? '/mis-proyectos' : '/dashboard';
+      window.location.href = locale === 'es' ? path : `/${locale}${path}`;
+    } catch (error) {
+      errorBanner.textContent = form.dataset.errProfile;
+      errorBanner.hidden = false;
+      console.error('Valora profile detection retry failed', error);
+    }
   });
 </script>

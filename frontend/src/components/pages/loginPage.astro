@@ -18,7 +18,7 @@ const languageNames = { es: 'ES', en: 'EN', pt: 'PT' };
         <h2>{t.login}</h2>
         <p class="auth-subtitle">{t.mainDescription}</p>
         <div id="error-message" class="auth-alert" role="alert" hidden></div>
-        <form id="login-form" data-err-401={t.InvalidCredentialsError} data-err-403={t.AccountDisabledError} data-err-generic={t.unexpectedError}>
+        <form id="login-form" data-err-401={t.InvalidCredentialsError} data-err-403={t.AccountDisabledError} data-err-profile={t.profileError} data-err-generic={t.unexpectedError}>
           <div class="auth-field"><label for="correo">{t.email}</label><input type="email" id="correo" name="correo" placeholder="nombre@empresa.com" required autocomplete="username" /></div>
           <div class="auth-field"><label for="contrasena">{t.password}</label><div class="password-wrap"><input type="password" id="contrasena" name="contrasena" required autocomplete="current-password" /><button class="password-toggle" type="button" id="mostrar-contrasena" data-show-label={t.showPassword} data-hide-label={t.hidePassword} aria-label={t.showPassword}><Eye size={17} /></button></div></div>
           <button class="primary-button auth-submit" type="submit" id="submit-button">{t.loginButton}<ArrowRight size={16} /></button>
@@ -52,7 +52,11 @@ const languageNames = { es: 'ES', en: 'EN', pt: 'PT' };
       window.location.href = data.requiereCambioContrasena ? localPath('/cambiar-contrasena') : localPath(data.rol === 'CLIENTE' ? '/mis-proyectos' : '/dashboard');
     } catch (error) {
       const status = error.status;
-      errorBanner.textContent = status === 401 ? form.dataset.err401 : status === 403 ? form.dataset.err403 : error.message || form.dataset.errGeneric;
+      if (!status) console.error('Valora login request failed', error);
+      errorBanner.textContent = error.code === 'PROFILE_UNRESOLVED' ? form.dataset.errProfile
+        : status === 401 ? form.dataset.err401
+        : status === 403 ? form.dataset.err403
+        : error.message || form.dataset.errGeneric;
       errorBanner.hidden = false;
     } finally { submitButton.disabled = false; }
   });
