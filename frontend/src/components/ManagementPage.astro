@@ -1,0 +1,31 @@
+---
+import AppShell from './AppShell.astro';
+const { t, locale, view } = Astro.props;
+const titles = { dashboard: t.dashboard, projects: t.projects, clients: t.clients, employees: t.employees, users: t.users, roles: t.roles, permissions: t.permissions, portal: t.myProjects };
+const descriptions = {
+  dashboard: t.welcomeSubtitle, projects: t.projects, clients: t.clients, employees: t.employees,
+  users: t.users, roles: t.roles, permissions: t.permissions, portal: t.noProjects,
+};
+---
+<AppShell t={t} locale={locale} view={view} title={titles[view]} description={descriptions[view]}>
+  <div data-management-page data-view={view} data-i18n={JSON.stringify(t)}>
+    {view === 'dashboard' && <>
+      <section class="cards-grid" aria-label={t.overview} data-dashboard-metrics>
+        {['activeProjects', 'completedProjects', 'clientsCount', 'teamCount'].map((key) => <article class="metric-card"><div class="metric-top"><span>{t[key]}</span><span class="metric-icon" aria-hidden="true">✳</span></div><div class="metric-value" data-metric={key}>—</div><div class="metric-foot">{t.overview}</div></article>)}
+      </section>
+      <section class="dashboard-lower">
+        <article class="panel"><header class="panel-header"><h2>{t.recentProjects}</h2><a class="panel-link" href={locale === 'es' ? '/proyectos' : `/${locale}/proyectos`}>{t.viewAll}</a></header><div data-dashboard-projects><div class="loading-state">{t.loading}</div></div></article>
+        <article class="panel"><header class="panel-header"><h2>{t.projectStatus}</h2></header><div class="bar-chart" data-dashboard-chart></div><div class="summary-list" data-dashboard-summary></div></article>
+      </section>
+    </>}
+    {view === 'portal' && <section class="cards-grid" data-project-cards><div class="panel loading-state">{t.loading}</div></section>}
+    {!['dashboard', 'portal'].includes(view) && <section class="panel" data-list-panel>
+      <div class="list-toolbar"><label class="search-box"><span aria-hidden="true">⌕</span><span class="sr-only">{t.search}</span><input type="search" placeholder={t.search} data-list-search /></label><span class="toolbar-count" data-record-count></span></div>
+      <div data-list-table><div class="loading-state">{t.loading}</div></div>
+    </section>}
+    {view === 'projects' && <section class="panel" data-project-detail-panel hidden></section>}
+  </div>
+</AppShell>
+<script>
+  import '../scripts/management.js';
+</script>

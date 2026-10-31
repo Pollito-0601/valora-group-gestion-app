@@ -1,0 +1,102 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getLocalizedPath } from '../scripts/i18n.js';
+import { LayoutDashboard, FolderKanban, UsersRound, UserRound, ContactRound, ShieldCheck, KeyRound, Menu, LogOut } from 'lucide-astro';
+import { getLocale } from '../scripts/i18n.js';
+
+const { t, locale, view, title, description } = Astro.props;
+const currentLocale = getLocale(locale);
+const roleNames = { JEFE: t.roleAdmin, EMPLEADO: t.roleEmployee, CLIENTE: t.roleClient };
+const paths = {
+  dashboard: '/dashboard', projects: '/proyectos', clients: '/clientes', employees: '/empleados',
+  users: '/usuarios', roles: '/roles', permissions: '/permisos', portal: '/mis-proyectos',
+};
+const links = [
+  { key: 'dashboard', label: t.dashboard, icon: LayoutDashboard, roles: 'JEFE,EMPLEADO,CLIENTE' },
+  { key: 'projects', label: t.projects, icon: FolderKanban, roles: 'JEFE,EMPLEADO' },
+  { key: 'clients', label: t.clients, icon: ContactRound, roles: 'JEFE,EMPLEADO' },
+  { key: 'portal', label: t.portal, icon: FolderKanban, roles: 'CLIENTE' },
+  { key: 'employees', label: t.employees, icon: UsersRound, roles: 'JEFE' },
+  { key: 'users', label: t.users, icon: UserRound, roles: 'JEFE' },
+  { key: 'roles', label: t.roles, icon: ShieldCheck, roles: 'JEFE' },
+  { key: 'permissions', label: t.permissions, icon: KeyRound, roles: 'JEFE' },
+];
+const locales = [{ code: 'es', label: 'ES' }, { code: 'en', label: 'EN' }, { code: 'pt', label: 'PT' }];
+---
+<BaseLayout title={title}>
+  <div class="app-shell" data-app-shell data-view={view} data-role-jefe={t.roleAdmin} data-role-empleado={t.roleEmployee} data-role-cliente={t.roleClient}>
+    <aside class="sidebar" id="app-sidebar" aria-label={t.workspace}>
+      <a class="brand-lockup" href={getLocalizedPath(currentLocale, paths.dashboard)} aria-label="Valora Group">
+        <img class="brand-logo" src="/valora-logo.png" alt="" />
+        <span><span class="brand-name">VALORA GROUP</span><span class="brand-caption">BUSINESS MANAGEMENT</span></span>
+      </a>
+      <div class="nav-section-label">{t.workspace}</div>
+      <nav class="app-nav">
+        {links.map(({ key, label, icon: Icon, roles }) => (
+          <a href={getLocalizedPath(currentLocale, paths[key])} data-nav-role={roles} aria-current={view === key ? 'page' : undefined}>
+            <span class="nav-icon"><Icon size={17} strokeWidth={1.8} /></span><span>{label}</span>
+          </a>
+        ))}
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="profile-mini"><span class="avatar" data-profile-avatar>VG</span><span class="profile-copy"><span class="profile-role" data-profile-role>Valora Group</span><span class="profile-org" data-profile-org>{t.workspace}</span></span></div>
+        <div class="sidebar-footer">© {new Date().getFullYear()} Valora Group</div>
+      </div>
+    </aside>
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-button mobile-menu" data-menu-toggle aria-label={t.workspace}><Menu size={18} /></button>
+          <span class="crumb">{t.workspace}</span><span class="crumb">/</span><span class="crumb-current">{title}</span>
+        </div>
+        <div class="topbar-actions">
+          <span class="role-pill" data-role-pill>{t.loading}</span>
+          <span class="topbar-divider"></span>
+          <label class="sr-only" for="language-select">{t.language}</label>
+          <select class="language-select" id="language-select" data-language-select>
+            {locales.map((item) => <option value={getLocalizedPath(item.code, Astro.url.pathname)} selected={item.code === currentLocale}>{item.label}</option>)}
+          </select>
+          <button type="button" class="icon-button" data-logout title={t.logout} aria-label={t.logout}><LogOut size={16} /></button>
+        </div>
+      </header>
+      <main class="page-content" data-main-content>
+        <div class="page-heading"><div><div class="page-kicker">Valora Group</div><h1>{title}</h1><p>{description}</p></div><slot name="heading-action" /></div>
+        <slot />
+      </main>
+    </div>
+    <div class="dialog-backdrop" data-dialog-backdrop hidden>
+      <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+        <header class="dialog-header"><div><h2 id="dialog-title"></h2><p data-dialog-subtitle></p></div><button type="button" class="icon-button" data-dialog-close aria-label={t.cancel}>×</button></header>
+        <div class="dialog-body" data-dialog-body></div>
+      </section>
+    </div>
+    <div class="toast" role="status" aria-live="polite" data-toast hidden></div>
+  </div>
+</BaseLayout>
+<script>
+  import { auth } from '../scripts/auth.js';
+  const shell = document.querySelector('[data-app-shell]');
+  if (shell) {
+    if (!auth.getToken()) window.location.href = '/login';
+    const role = auth.getRole();
+    const roles = ['JEFE', 'EMPLEADO', 'CLIENTE'];
+    if (!role || !roles.includes(role)) {
+      localStorage.removeItem('token');
+      window.location.href = '/login';
+    } else {
+      const labels = shell.querySelector('[data-role-pill]');
+      const name = shell.querySelector('[data-profile-role]');
+      const org = shell.querySelector('[data-profile-org]');
+      if (labels) labels.textContent = shell.dataset[`role${role[0]}${role.slice(1).toLowerCase()}`] || role;
+      if (name) name.textContent = role === 'JEFE' ? 'Valora Group' : role === 'CLIENTE' ? 'Portal cliente' : 'Equipo Valora';
+      if (org) org.textContent = role === 'JEFE' ? 'Administración' : role === 'CLIENTE' ? 'Cuenta de cliente' : 'Equipo interno';
+      shell.querySelectorAll('[data-nav-role]').forEach((link) => {
+        const allowed = link.getAttribute('data-nav-role')?.split(',') || [];
+        link.toggleAttribute('hidden', !allowed.includes(role));
+      });
+    }
+    shell.querySelector('[data-menu-toggle]')?.addEventListener('click', () => shell.querySelector('.sidebar')?.classList.toggle('open'));
+    shell.querySelector('[data-logout]')?.addEventListener('click', () => auth.logout());
+    shell.querySelector('[data-language-select]')?.addEventListener('change', (event) => { window.location.href = event.target.value; });
+  }
+</script>
