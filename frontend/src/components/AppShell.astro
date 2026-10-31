@@ -25,11 +25,15 @@ const locales = [{ code: 'es', label: 'ES' }, { code: 'en', label: 'EN' }, { cod
 ---
 <BaseLayout title={title}>
   <div class="app-shell" data-app-shell data-view={view} data-role-jefe={t.roleAdmin} data-role-empleado={t.roleEmployee} data-role-cliente={t.roleClient}>
+    <div class="sidebar-backdrop" data-sidebar-backdrop hidden></div>
     <aside class="sidebar" id="app-sidebar" aria-label={t.workspace}>
+      <div class="sidebar-top">
       <a class="brand-lockup" href={getLocalizedPath(currentLocale, paths.dashboard)} aria-label="Valora Group">
         <img class="brand-logo" src="/favicon.svg" alt="" width="36" height="36" />
         <img class="brand-name-svg" src="/Valora-nombre.svg" alt="Valora Group" height="22" />
-      </a>
+        </a>
+        <button type="button" class="icon-button sidebar-close" data-sidebar-close aria-label={t.cancel}>✕</button>
+      </div>
       <div class="nav-section-label">{t.workspace}</div>
       <nav class="app-nav">
         {links.map(({ key, label, icon: Icon, roles }) => (
@@ -64,6 +68,28 @@ const locales = [{ code: 'es', label: 'ES' }, { code: 'en', label: 'EN' }, { cod
         <div class="page-heading"><div><div class="page-kicker">Valora Group</div><h1>{title}</h1><p>{description}</p></div><slot name="heading-action" /></div>
         <slot />
       </main>
+      <nav class="mobile-bottom-nav" aria-label={t.workspace}>
+        <a href={getLocalizedPath(currentLocale, paths.dashboard)} class="bottom-nav-item" aria-current={view === 'dashboard' ? 'page' : undefined} data-nav-role="JEFE,EMPLEADO,CLIENTE">
+          <LayoutDashboard size={20} />
+          <span>{t.dashboard}</span>
+        </a>
+        <a href={getLocalizedPath(currentLocale, paths.projects)} class="bottom-nav-item" aria-current={view === 'projects' ? 'page' : undefined} data-nav-role="JEFE,EMPLEADO">
+          <FolderKanban size={20} />
+          <span>{t.projects}</span>
+        </a>
+        <a href={getLocalizedPath(currentLocale, paths.clients)} class="bottom-nav-item" aria-current={view === 'clients' ? 'page' : undefined} data-nav-role="JEFE,EMPLEADO">
+          <ContactRound size={20} />
+          <span>{t.clients}</span>
+        </a>
+        <a href={getLocalizedPath(currentLocale, paths.portal)} class="bottom-nav-item" aria-current={view === 'portal' ? 'page' : undefined} data-nav-role="CLIENTE">
+          <FolderKanban size={20} />
+          <span>{t.portal}</span>
+        </a>
+        <button type="button" class="bottom-nav-item" data-menu-toggle aria-label={t.menu}>
+          <Menu size={20} />
+          <span>{t.menu}</span>
+        </button>
+      </nav>
     </div>
     <div class="dialog-backdrop" data-dialog-backdrop hidden>
       <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
@@ -105,7 +131,25 @@ const locales = [{ code: 'es', label: 'ES' }, { code: 'en', label: 'EN' }, { cod
       const meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute('content', next === 'dark' ? '#0b121e' : '#f6f7f9');
     }));
-    shell.querySelector('[data-menu-toggle]')?.addEventListener('click', () => shell.querySelector('.sidebar')?.classList.toggle('open'));
+    const sidebar = shell.querySelector('.sidebar');
+    const sidebarBackdrop = shell.querySelector('[data-sidebar-backdrop]');
+    const openSidebar = () => {
+      sidebar?.classList.add('open');
+      if (sidebarBackdrop) sidebarBackdrop.hidden = false;
+      document.body.style.overflow = window.innerWidth < 768 ? 'hidden' : '';
+    };
+    const closeSidebar = () => {
+      sidebar?.classList.remove('open');
+      if (sidebarBackdrop) sidebarBackdrop.hidden = true;
+      document.body.style.overflow = '';
+    };
+    shell.querySelectorAll('[data-menu-toggle]').forEach((btn) => btn.addEventListener('click', () => {
+      if (sidebar?.classList.contains('open')) closeSidebar();
+      else openSidebar();
+    }));
+    shell.querySelector('[data-sidebar-close]')?.addEventListener('click', closeSidebar);
+    sidebarBackdrop?.addEventListener('click', closeSidebar);
+    sidebar?.querySelectorAll('nav a').forEach((link) => link.addEventListener('click', closeSidebar));
     shell.querySelector('[data-logout]')?.addEventListener('click', () => auth.logout());
     shell.querySelector('[data-language-select]')?.addEventListener('change', (event) => { window.location.href = event.target.value; });
   }
