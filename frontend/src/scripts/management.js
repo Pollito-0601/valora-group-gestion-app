@@ -76,7 +76,7 @@ async function initialize(root) {
   if (heading && def.addRole.includes(role)) {
     const button = document.createElement('button');
     button.className = 'primary-button'; button.type = 'button'; button.dataset.addRecord = '';
-    button.textContent = `＋ ${t.add}`;
+    button.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>${t.add}`;
     heading.append(button);
     button.addEventListener('click', () => showForm());
   }
@@ -203,13 +203,22 @@ async function renderDashboard(root, role, t, locale, fail) {
     const [projects, clients, employees] = isClient
       ? [await api.get('/proyectos/mis-proyectos'), [], []]
       : await Promise.all([api.get('/proyectos'), api.get('/clientes'), role === 'JEFE' ? api.get('/empleados') : Promise.resolve([])]);
+    const activeList = projects.filter((item) => ['PENDIENTE','EN_PROGRESO'].includes(item.estado));
     const counts = {
-      activeProjects: projects.filter((item) => ['PENDIENTE','EN_PROGRESO'].includes(item.estado)).length,
+      activeProjects: activeList.length,
       completedProjects: projects.filter((item) => item.estado === 'FINALIZADO').length,
       clientsCount: isClient ? '—' : clients.length,
       teamCount: role === 'JEFE' ? employees.length : '—',
     };
     Object.entries(counts).forEach(([key, value]) => { const el = root.querySelector(`[data-metric="${key}"]`); if (el) el.textContent = value; });
+    if (isClient) {
+      const avg = activeList.length ? Math.round(activeList.reduce((s, p) => s + Number(p.porcentajeProgreso || 0), 0) / activeList.length) : 0;
+      const avgEl = root.querySelector('[data-metric="averageProgress"]');
+      if (avgEl) avgEl.textContent = `${avg}%`;
+      const upcoming = activeList.filter((p) => p.fechaFinEstimada).map((p) => new Date(`${String(p.fechaFinEstimada).slice(0,10)}T12:00:00`)).filter((d) => d >= new Date()).sort((a, b) => a - b);
+      const nextEl = root.querySelector('[data-metric="nextDelivery"]');
+      if (nextEl) nextEl.textContent = upcoming.length ? new Intl.DateTimeFormat(locale, { day:'numeric', month:'short', year:'numeric' }).format(upcoming[0]) : '—';
+    }
     const rows = projects.slice(0, 5).map((project) => `<tr><td class="table-primary">${escapeHtml(project.nombre)}${project.nombreCliente ? `<span class="cell-sub">${escapeHtml(project.nombreCliente)}</span>` : ''}</td><td><span class="status-badge ${statusClass(project.estado)}">${escapeHtml(statusLabel(project.estado, t))}</span></td><td><div class="progress-cell"><div class="progress-label"><span>${escapeHtml(t.progress)}</span><span>${Number(project.porcentajeProgreso)}%</span></div><div class="progress-track"><div class="progress-fill" style="width:${Math.min(100, Math.max(0, Number(project.porcentajeProgreso)))}%"></div></div></div></td></tr>`).join('');
     const table = root.querySelector('[data-dashboard-projects]');
     table.innerHTML = rows ? `<div class="table-wrap"><table class="data-table"><thead><tr><th>${escapeHtml(t.name)}</th><th>${escapeHtml(t.status)}</th><th>${escapeHtml(t.progress)}</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<div class="empty-state">${escapeHtml(t.empty)}</div>`;
@@ -228,7 +237,7 @@ async function renderPortal(root, t, locale, fail, openDialog) {
     const projects = await api.get('/proyectos/mis-proyectos');
     const container = root.querySelector('[data-project-cards]');
     if (!projects.length) { container.innerHTML = `<div class="panel empty-state" style="grid-column:1/-1">${escapeHtml(t.noProjects)}</div>`; return; }
-    container.innerHTML = projects.map((project) => `<article class="panel metric-card"><div class="metric-top"><span>${escapeHtml(statusLabel(project.estado,t))}</span><span class="metric-icon">✳</span></div><h2 style="margin:18px 0 7px;font-family:Georgia,serif;font-size:21px;font-weight:400">${escapeHtml(project.nombre)}</h2><p style="min-height:35px;margin:0;color:#7c8797;font-size:11px;line-height:1.5">${escapeHtml(project.descripcion || t.noDescription)}</p><div class="progress-cell" style="margin-top:18px"><div class="progress-label"><span>${escapeHtml(t.progress)}</span><span>${Number(project.porcentajeProgreso)}%</span></div><div class="progress-track"><div class="progress-fill" style="width:${Math.min(100,Math.max(0,Number(project.porcentajeProgreso)))}%"></div></div></div><div class="summary-row"><span>${escapeHtml(t.startDate)}</span><strong>${dateLabel(project.fechaInicio,locale)}</strong></div><div class="summary-row"><span>${escapeHtml(t.endDate)}</span><strong>${dateLabel(project.fechaFinEstimada,locale)}</strong></div><button class="secondary-button" type="button" data-client-project="${escapeHtml(project.id)}">${escapeHtml(t.details)}</button></article>`).join('');
+    container.innerHTML = projects.map((project) => `<article class="panel metric-card"><div class="metric-top"><span>${escapeHtml(statusLabel(project.estado,t))}</span><span class="metric-icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg></span></div><h2 style="margin:18px 0 7px;font-family:Georgia,serif;font-size:21px;font-weight:400">${escapeHtml(project.nombre)}</h2><p style="min-height:35px;margin:0;color:#7c8797;font-size:11px;line-height:1.5">${escapeHtml(project.descripcion || t.noDescription)}</p><div class="progress-cell" style="margin-top:18px"><div class="progress-label"><span>${escapeHtml(t.progress)}</span><span>${Number(project.porcentajeProgreso)}%</span></div><div class="progress-track"><div class="progress-fill" style="width:${Math.min(100,Math.max(0,Number(project.porcentajeProgreso)))}%"></div></div></div><div class="summary-row"><span>${escapeHtml(t.startDate)}</span><strong>${dateLabel(project.fechaInicio,locale)}</strong></div><div class="summary-row"><span>${escapeHtml(t.endDate)}</span><strong>${dateLabel(project.fechaFinEstimada,locale)}</strong></div><button class="secondary-button" type="button" data-client-project="${escapeHtml(project.id)}">${escapeHtml(t.details)}</button></article>`).join('');
     container.querySelectorAll('[data-client-project]').forEach((button) => button.addEventListener('click', async () => {
       try {
         const project = await api.get(`/proyectos/mis-proyectos/${button.dataset.clientProject}`);

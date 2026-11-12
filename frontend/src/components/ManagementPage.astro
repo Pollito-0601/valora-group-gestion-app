@@ -1,5 +1,6 @@
 ---
 import AppShell from './AppShell.astro';
+import { Activity, CheckCircle2, UsersRound, ContactRound, TrendingUp, Calendar, Search } from 'lucide-astro';
 const { t, locale, view } = Astro.props;
 const titles = { dashboard: t.dashboard, projects: t.projects, clients: t.clients, employees: t.employees, users: t.users, roles: t.roles, permissions: t.permissions, portal: t.myProjects };
 const descriptions = {
@@ -11,7 +12,36 @@ const descriptions = {
   <div data-management-page data-view={view} data-i18n={JSON.stringify(t)}>
     {view === 'dashboard' && <>
       <section class="cards-grid" aria-label={t.overview} data-dashboard-metrics>
-        {['activeProjects', 'completedProjects', 'clientsCount', 'teamCount'].map((key) => <article class="metric-card"><div class="metric-top"><span>{t[key]}</span><span class="metric-icon" aria-hidden="true">✳</span></div><div class="metric-value" data-metric={key}>—</div><div class="metric-foot">{t.overview}</div></article>)}
+        <article class="metric-card" data-metric-card="activeProjects">
+          <div class="metric-top"><span>{t.activeProjects}</span><span class="metric-icon" aria-hidden="true"><Activity size={18} /></span></div>
+          <div class="metric-value" data-metric="activeProjects">—</div>
+          <div class="metric-foot">{t.overview}</div>
+        </article>
+        <article class="metric-card" data-metric-card="completedProjects">
+          <div class="metric-top"><span>{t.completedProjects}</span><span class="metric-icon" aria-hidden="true"><CheckCircle2 size={18} /></span></div>
+          <div class="metric-value" data-metric="completedProjects">—</div>
+          <div class="metric-foot">{t.overview}</div>
+        </article>
+        <article class="metric-card" data-metric-card="clientsCount" data-nav-role="JEFE,EMPLEADO">
+          <div class="metric-top"><span>{t.clientsCount}</span><span class="metric-icon" aria-hidden="true"><ContactRound size={18} /></span></div>
+          <div class="metric-value" data-metric="clientsCount">—</div>
+          <div class="metric-foot">{t.overview}</div>
+        </article>
+        <article class="metric-card" data-metric-card="teamCount" data-nav-role="JEFE,EMPLEADO">
+          <div class="metric-top"><span>{t.teamCount}</span><span class="metric-icon" aria-hidden="true"><UsersRound size={18} /></span></div>
+          <div class="metric-value" data-metric="teamCount">—</div>
+          <div class="metric-foot">{t.overview}</div>
+        </article>
+        <article class="metric-card" data-metric-card="averageProgress" data-nav-role="CLIENTE" hidden>
+          <div class="metric-top"><span>{t.averageProgress}</span><span class="metric-icon" aria-hidden="true"><TrendingUp size={18} /></span></div>
+          <div class="metric-value" data-metric="averageProgress">—</div>
+          <div class="metric-foot">{t.overview}</div>
+        </article>
+        <article class="metric-card" data-metric-card="nextDelivery" data-nav-role="CLIENTE" hidden>
+          <div class="metric-top"><span>{t.nextDelivery}</span><span class="metric-icon" aria-hidden="true"><Calendar size={18} /></span></div>
+          <div class="metric-value" data-metric="nextDelivery" style="font-size: 20px;">—</div>
+          <div class="metric-foot">{t.overview}</div>
+        </article>
       </section>
       <section class="dashboard-lower">
         <article class="panel"><header class="panel-header"><h2>{t.recentProjects}</h2><a class="panel-link" href={locale === 'es' ? '/proyectos' : `/${locale}/proyectos`}>{t.viewAll}</a></header><div data-dashboard-projects><div class="loading-state">{t.loading}</div></div></article>
