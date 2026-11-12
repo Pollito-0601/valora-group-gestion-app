@@ -123,11 +123,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .nav-icon { display: grid; width: 20px; place-items: center; color: #929baa; }
 .app-nav a[aria-current="page"] .nav-icon { color: var(--gold); }
 .sidebar-bottom { margin-top: auto; }
-.profile-mini { display: flex; align-items: center; gap: 10px; padding: 14px 9px 4px; border-top: 1px solid var(--line); }
-.avatar { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border-radius: 50%; background: var(--gold-subtle); color: var(--gold-text); font-size: 12px; font-weight: 750; }
-.profile-copy { min-width: 0; }
-.profile-role { color: var(--ink); font-size: 12px; font-weight: 680; }
-.profile-org { margin-top: 3px; color: #98a2b3; font-size: 10px; }
+.profile-mini { display: flex; align-items: center; gap: 10px; padding: 14px 9px 6px; border-top: 1px solid var(--line); }
+.avatar { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border-radius: 50%; background: var(--gold-subtle); color: var(--gold-text); }
+.profile-copy { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+.profile-name { display: block; color: var(--ink); font-size: 13px; font-weight: 680; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-role { display: block; color: var(--muted); font-size: 11px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sidebar-logout { display: flex; width: 100%; min-height: 38px; align-items: center; gap: 10px; margin-top: 8px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
+.sidebar-logout:hover { background: var(--surface-hover); color: #dc2626; border-color: rgba(220, 38, 38, 0.3); }
 .sidebar-footer { padding: 15px 9px 1px; color: #b0b7c2; font-size: 10px; }
 .main-area { min-height: 100vh; margin-left: 250px; }
 .topbar { position: sticky; z-index: 20; top: 0; display: flex; height: 70px; align-items: center; justify-content: space-between; padding: 0 clamp(22px, 4vw, 54px); border-bottom: 1px solid var(--line); background: var(--surface); backdrop-filter: blur(12px); }
