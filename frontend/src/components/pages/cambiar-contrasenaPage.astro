@@ -34,6 +34,8 @@ const { t, locale } = Astro.props;
     const confirmar = document.getElementById('confirmar').value;
     if (nueva !== confirmar) { errorBanner.textContent = form.dataset.errMismatch; errorBanner.hidden = false; return; }
     submit.disabled = true;
+    const originalContent = submit.innerHTML;
+    submit.innerHTML = `<span class="spinner" aria-hidden="true"></span>`;
     try {
       await auth.cambiarContrasena(actual, nueva);
       let role;
@@ -51,7 +53,10 @@ const { t, locale } = Astro.props;
     } catch (error) {
       errorBanner.textContent = error.status === 400 ? form.dataset.errIncorrectPassword : error.message || form.dataset.errGeneric;
       errorBanner.hidden = false;
-    } finally { submit.disabled = false; }
+    } finally {
+      submit.disabled = false;
+      submit.innerHTML = originalContent;
+    }
   });
   document.querySelector('[data-retry-profile]')?.addEventListener('click', async () => {
     try {

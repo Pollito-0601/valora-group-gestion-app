@@ -76,7 +76,7 @@ async function initialize(root) {
   if (heading && def.addRole.includes(role)) {
     const button = document.createElement('button');
     button.className = 'primary-button'; button.type = 'button'; button.dataset.addRecord = '';
-    button.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:4px"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>${t.add}`;
+    button.textContent = `＋ ${t.add}`;
     heading.append(button);
     button.addEventListener('click', () => showForm());
   }
@@ -104,7 +104,7 @@ async function initialize(root) {
 
   async function loadList() {
     const table = root.querySelector('[data-list-table]');
-    if (table) table.innerHTML = `<div class="loading-state">${escapeHtml(t.loading)}</div>`;
+    if (table) table.innerHTML = `<div class="table-wrap"><table class="data-table skeleton-table"><thead><tr>${def.columns.map(() => `<th><span class="skeleton skeleton-text" style="width: 70px;"></span></th>`).join('')}<th><span class="skeleton skeleton-text" style="width: 50px;"></span></th></tr></thead><tbody>${[1, 2, 3, 4].map(() => `<tr>${def.columns.map(() => `<td><span class="skeleton skeleton-text" style="width: 80%;"></span></td>`).join('')}<td><span class="skeleton skeleton-text" style="width: 60px;"></span></td></tr>`).join('')}</tbody></table></div>`;
     try { records = await api.get(def.path) || []; renderTable(root.querySelector('[data-list-search]')?.value || ''); }
     catch (error) { fail(error); }
   }
@@ -123,21 +123,40 @@ async function initialize(root) {
   }
 
   async function showForm(record = null) {
+    const titleMap = { projects: record ? t.editProject : t.addProject, clients: record ? t.editClient : t.addClient, employees: record ? t.editEmployee : t.addEmployee, users: record ? t.editUser : t.addUser, roles: record ? t.editRole : t.addRole, permissions: record ? t.editPermission : t.addPermission };
+    const title = titleMap[view] || t.add;
+
     if (['projects', 'employees'].includes(view)) {
+      openDialog(title, `<div class="spinner-standalone"><div class="spinner-circle"></div><span>${escapeHtml(t.loading)}</span></div>`);
       try {
         if (view === 'projects') {
           const [clients, employees] = await Promise.all([api.get('/clientes'), api.get('/empleados')]);
           lookups = { clients, employees };
         } else lookups.users = await api.get('/usuarios');
-      } catch (error) { fail(error); return; }
+      } catch (error) { fail(error); closeDialog(); return; }
     }
-    const titleMap = { projects: record ? t.editProject : t.addProject, clients: record ? t.editClient : t.addClient, employees: record ? t.editEmployee : t.addEmployee, users: record ? t.editUser : t.addUser, roles: record ? t.editRole : t.addRole, permissions: record ? t.editPermission : t.addPermission };
-    const fields = def.fields.map(([key, label, type, required]) => {
+
+    let fields = '';
+    const items = def.fields;
+    for (let i = 0; i < items.length; i++) {
+      const [key, label, type, required] = items[i];
       let value = record?.[key];
       if (view === 'employees' && key === 'idUsuario' && !value) value = lookups.users?.find((item) => item.correo === record?.correo)?.id;
-      return fieldMarkup(key, label, type, required, value, lookups, t);
-    }).join('');
-    openDialog(titleMap[view] || t.add, `<form data-dialog-form><div class="form-grid">${fields}</div><div class="dialog-footer"><button type="button" class="secondary-button" data-dialog-cancel>${escapeHtml(t.cancel)}</button><button class="primary-button" type="submit">${escapeHtml(t.save)}</button></div></form>`);
+
+      const next = items[i + 1];
+      const isDatePair = key === 'fechaInicio' && next?.[0] === 'fechaFinEstimada';
+      const isContactPair = key === 'correo' && next?.[0] === 'telefono';
+
+      if (isDatePair || isContactPair) {
+        let nextVal = record?.[next[0]];
+        fields += `<div class="form-row-2">${fieldMarkup(key, label, type, required, value, lookups, t)}${fieldMarkup(next[0], next[1], next[2], next[3], nextVal, lookups, t)}</div>`;
+        i++;
+      } else {
+        fields += fieldMarkup(key, label, type, required, value, lookups, t);
+      }
+    }
+
+    openDialog(title, `<form data-dialog-form><div class="form-grid">${fields}</div><div class="dialog-footer"><button type="button" class="secondary-button" data-dialog-cancel>${escapeHtml(t.cancel)}</button><button class="primary-button" type="submit">${escapeHtml(t.save)}</button></div></form>`);
     backdrop.querySelector('[data-dialog-cancel]')?.addEventListener('click', closeDialog);
     backdrop.querySelector('[data-dialog-form]')?.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -145,14 +164,23 @@ async function initialize(root) {
       const payload = {};
       for (const [key, , type] of def.fields) {
         const input = form.elements.namedItem(key);
-        payload[key] = input.value.trim();
-        if (type === 'date' && !payload[key]) payload[key] = null;
+        if (input) {
+          payload[key] = input.value.trim();
+          if (type === 'date' && !payload[key]) payload[key] = null;
+        }
       }
-      const submit = form.querySelector('[type="submit"]'); submit.disabled = true;
+      const submit = form.querySelector('[type="submit"]');
+      const originalText = submit.innerHTML;
+      submit.disabled = true;
+      submit.innerHTML = `<span class="spinner" aria-hidden="true"></span> ${escapeHtml(t.save)}`;
       try {
         await (record ? api.put(`${def.path}/${record.id}`, payload) : api.post(def.path, payload));
         closeDialog(); notify(record ? t.updated : t.created); await loadList();
-      } catch (error) { submit.disabled = false; notify(error.message || t.saveFailed, true); }
+      } catch (error) {
+        submit.disabled = false;
+        submit.innerHTML = originalText;
+        notify(error.message || t.saveFailed, true);
+      }
     });
   }
 
@@ -171,29 +199,53 @@ async function initialize(root) {
       event.preventDefault();
       const ids = [...event.currentTarget.querySelectorAll('input:checked')].map((input) => input.value);
       if (!ids.length) { notify(hint, true); return; }
-      try { await api.post(`${def.path}/${record.id}/${isUser ? 'roles' : 'permisos'}`, { [isUser ? 'rolesIds' : 'permisosIds']: ids }); closeDialog(); notify(t.updated); }
-      catch (error) { notify(error.message || t.saveFailed, true); }
+      const submit = event.currentTarget.querySelector('[type="submit"]');
+      const originalText = submit.innerHTML;
+      submit.disabled = true;
+      submit.innerHTML = `<span class="spinner" aria-hidden="true"></span> ${escapeHtml(title)}`;
+      try {
+        await api.post(`${def.path}/${record.id}/${isUser ? 'roles' : 'permisos'}`, { [isUser ? 'rolesIds' : 'permisosIds']: ids });
+        closeDialog();
+        notify(t.updated);
+      } catch (error) {
+        submit.disabled = false;
+        submit.innerHTML = originalText;
+        notify(error.message || t.saveFailed, true);
+      }
     });
   }
 
   function showProgress(project) {
     const options = statusOptions(t, project.estado);
-    openDialog(t.updateProgress, `<form data-progress-form><div class="form-grid"><div class="form-field"><label for="progress-status">${escapeHtml(t.status)}</label><select id="progress-status" name="estado">${options}</select></div><div class="form-field"><label for="progress-value">${escapeHtml(t.progress)} (%)</label><input id="progress-value" name="porcentajeProgreso" type="number" min="0" max="100" value="${Number(project.porcentajeProgreso) || 0}" required></div><div class="form-field full"><label for="progress-comment">${escapeHtml(t.comment)}</label><textarea id="progress-comment" name="comentario" maxlength="500"></textarea></div></div><div class="dialog-footer"><button type="button" class="secondary-button" data-dialog-cancel>${escapeHtml(t.cancel)}</button><button type="submit" class="primary-button">${escapeHtml(t.saveProgress)}</button></div></form>`, project.nombre);
+    openDialog(t.updateProgress, `<form data-progress-form><div class="form-grid"><div class="form-row-2"><div class="form-field"><label for="progress-status">${escapeHtml(t.status)}</label><select id="progress-status" name="estado">${options}</select></div><div class="form-field"><label for="progress-value">${escapeHtml(t.progress)} (%)</label><input id="progress-value" name="porcentajeProgreso" type="number" min="0" max="100" value="${Number(project.porcentajeProgreso) || 0}" required></div></div><div class="form-field full"><label for="progress-comment">${escapeHtml(t.comment)}</label><textarea id="progress-comment" name="comentario" maxlength="500"></textarea></div></div><div class="dialog-footer"><button type="button" class="secondary-button" data-dialog-cancel>${escapeHtml(t.cancel)}</button><button type="submit" class="primary-button">${escapeHtml(t.saveProgress)}</button></div></form>`, project.nombre);
     backdrop.querySelector('[data-dialog-cancel]')?.addEventListener('click', closeDialog);
     backdrop.querySelector('[data-progress-form]')?.addEventListener('submit', async (event) => {
       event.preventDefault(); const form = event.currentTarget;
-      try { await api.patch(`${def.path}/${project.id}/avance`, { estado: form.elements.estado.value, porcentajeProgreso: Number(form.elements.porcentajeProgreso.value), comentario: form.elements.comentario.value.trim() }); closeDialog(); notify(t.updated); await loadList(); }
-      catch (error) { notify(error.message || t.saveFailed, true); }
+      const submit = form.querySelector('[type="submit"]');
+      const originalText = submit.innerHTML;
+      submit.disabled = true;
+      submit.innerHTML = `<span class="spinner" aria-hidden="true"></span> ${escapeHtml(t.saveProgress)}`;
+      try {
+        await api.patch(`${def.path}/${project.id}/avance`, { estado: form.elements.estado.value, porcentajeProgreso: Number(form.elements.porcentajeProgreso.value), comentario: form.elements.comentario.value.trim() });
+        closeDialog();
+        notify(t.updated);
+        await loadList();
+      } catch (error) {
+        submit.disabled = false;
+        submit.innerHTML = originalText;
+        notify(error.message || t.saveFailed, true);
+      }
     });
   }
 
   async function showProjectDetail(project) {
+    openDialog(t.projectDetails, `<div class="spinner-standalone"><div class="spinner-circle"></div><span>${escapeHtml(t.loading)}</span></div>`, project.nombre);
     try {
       const [detail, history] = await Promise.all([api.get(`${def.path}/${project.id}`), api.get(`${def.path}/${project.id}/historial`)]);
       const events = history.map((event) => `<div class="timeline-item">${escapeHtml(statusLabel(event.estado, t))} · ${Number(event.porcentajeProgreso)}%${event.comentario ? `<div>${escapeHtml(event.comentario)}</div>` : ''}<span class="timeline-date">${escapeHtml(event.nombreResponsableCambio || '')} · ${dateLabel(event.fechaCambio, locale)}</span></div>`).join('');
       root.querySelector('[data-project-detail-panel]').hidden = false;
       openDialog(t.projectDetails, `<div class="project-detail"><section class="panel detail-body"><div class="status-badge">${escapeHtml(statusLabel(detail.estado, t))}</div><h2>${escapeHtml(detail.nombre)}</h2><p>${escapeHtml(detail.descripcion || t.noDescription)}</p><div class="progress-cell"><div class="progress-label"><span>${escapeHtml(t.progress)}</span><span>${Number(detail.porcentajeProgreso)}%</span></div><div class="progress-track"><div class="progress-fill" style="width:${Math.min(100, Math.max(0, Number(detail.porcentajeProgreso)))}%"></div></div></div></section><section class="panel"><header class="panel-header"><h2>${escapeHtml(t.history)}</h2></header><div class="timeline">${events || `<div class="empty-state">${escapeHtml(t.noHistory)}</div>`}</div></section></div>`, detail.nombre);
-    } catch (error) { fail(error); }
+    } catch (error) { fail(error); closeDialog(); }
   }
 }
 
@@ -203,22 +255,13 @@ async function renderDashboard(root, role, t, locale, fail) {
     const [projects, clients, employees] = isClient
       ? [await api.get('/proyectos/mis-proyectos'), [], []]
       : await Promise.all([api.get('/proyectos'), api.get('/clientes'), role === 'JEFE' ? api.get('/empleados') : Promise.resolve([])]);
-    const activeList = projects.filter((item) => ['PENDIENTE','EN_PROGRESO'].includes(item.estado));
     const counts = {
-      activeProjects: activeList.length,
+      activeProjects: projects.filter((item) => ['PENDIENTE','EN_PROGRESO'].includes(item.estado)).length,
       completedProjects: projects.filter((item) => item.estado === 'FINALIZADO').length,
       clientsCount: isClient ? '—' : clients.length,
       teamCount: role === 'JEFE' ? employees.length : '—',
     };
     Object.entries(counts).forEach(([key, value]) => { const el = root.querySelector(`[data-metric="${key}"]`); if (el) el.textContent = value; });
-    if (isClient) {
-      const avg = activeList.length ? Math.round(activeList.reduce((s, p) => s + Number(p.porcentajeProgreso || 0), 0) / activeList.length) : 0;
-      const avgEl = root.querySelector('[data-metric="averageProgress"]');
-      if (avgEl) avgEl.textContent = `${avg}%`;
-      const upcoming = activeList.filter((p) => p.fechaFinEstimada).map((p) => new Date(`${String(p.fechaFinEstimada).slice(0,10)}T12:00:00`)).filter((d) => d >= new Date()).sort((a, b) => a - b);
-      const nextEl = root.querySelector('[data-metric="nextDelivery"]');
-      if (nextEl) nextEl.textContent = upcoming.length ? new Intl.DateTimeFormat(locale, { day:'numeric', month:'short', year:'numeric' }).format(upcoming[0]) : '—';
-    }
     const rows = projects.slice(0, 5).map((project) => `<tr><td class="table-primary">${escapeHtml(project.nombre)}${project.nombreCliente ? `<span class="cell-sub">${escapeHtml(project.nombreCliente)}</span>` : ''}</td><td><span class="status-badge ${statusClass(project.estado)}">${escapeHtml(statusLabel(project.estado, t))}</span></td><td><div class="progress-cell"><div class="progress-label"><span>${escapeHtml(t.progress)}</span><span>${Number(project.porcentajeProgreso)}%</span></div><div class="progress-track"><div class="progress-fill" style="width:${Math.min(100, Math.max(0, Number(project.porcentajeProgreso)))}%"></div></div></div></td></tr>`).join('');
     const table = root.querySelector('[data-dashboard-projects]');
     table.innerHTML = rows ? `<div class="table-wrap"><table class="data-table"><thead><tr><th>${escapeHtml(t.name)}</th><th>${escapeHtml(t.status)}</th><th>${escapeHtml(t.progress)}</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<div class="empty-state">${escapeHtml(t.empty)}</div>`;
@@ -239,10 +282,11 @@ async function renderPortal(root, t, locale, fail, openDialog) {
     if (!projects.length) { container.innerHTML = `<div class="panel empty-state" style="grid-column:1/-1">${escapeHtml(t.noProjects)}</div>`; return; }
     container.innerHTML = projects.map((project) => `<article class="panel metric-card"><div class="metric-top"><span>${escapeHtml(statusLabel(project.estado,t))}</span><span class="metric-icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg></span></div><h2 style="margin:18px 0 7px;font-family:Georgia,serif;font-size:21px;font-weight:400">${escapeHtml(project.nombre)}</h2><p style="min-height:35px;margin:0;color:#7c8797;font-size:11px;line-height:1.5">${escapeHtml(project.descripcion || t.noDescription)}</p><div class="progress-cell" style="margin-top:18px"><div class="progress-label"><span>${escapeHtml(t.progress)}</span><span>${Number(project.porcentajeProgreso)}%</span></div><div class="progress-track"><div class="progress-fill" style="width:${Math.min(100,Math.max(0,Number(project.porcentajeProgreso)))}%"></div></div></div><div class="summary-row"><span>${escapeHtml(t.startDate)}</span><strong>${dateLabel(project.fechaInicio,locale)}</strong></div><div class="summary-row"><span>${escapeHtml(t.endDate)}</span><strong>${dateLabel(project.fechaFinEstimada,locale)}</strong></div><button class="secondary-button" type="button" data-client-project="${escapeHtml(project.id)}">${escapeHtml(t.details)}</button></article>`).join('');
     container.querySelectorAll('[data-client-project]').forEach((button) => button.addEventListener('click', async () => {
+      openDialog(t.projectDetails, `<div class="spinner-standalone"><div class="spinner-circle"></div><span>${escapeHtml(t.loading)}</span></div>`);
       try {
         const project = await api.get(`/proyectos/mis-proyectos/${button.dataset.clientProject}`);
         openDialog(t.projectDetails, `<div class="detail-body"><div class="status-badge">${escapeHtml(statusLabel(project.estado,t))}</div><h2>${escapeHtml(project.nombre)}</h2><p>${escapeHtml(project.descripcion || t.noDescription)}</p><div class="progress-cell"><div class="progress-label"><span>${escapeHtml(t.progress)}</span><span>${Number(project.porcentajeProgreso)}%</span></div><div class="progress-track"><div class="progress-fill" style="width:${Math.min(100,Math.max(0,Number(project.porcentajeProgreso)))}%"></div></div></div></div>`, project.nombre);
-      } catch (error) { fail(error); }
+      } catch (error) { fail(error); closeDialog(); }
     }));
   } catch (error) { fail(error); }
 }

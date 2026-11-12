@@ -47,6 +47,8 @@ const languageNames = { es: 'ES', en: 'EN', pt: 'PT' };
     event.preventDefault();
     errorBanner.hidden = true;
     submitButton.disabled = true;
+    const originalContent = submitButton.innerHTML;
+    submitButton.innerHTML = `<span class="spinner" aria-hidden="true"></span>`;
     try {
       const data = await auth.login(document.getElementById('correo').value.trim(), password.value);
       window.location.href = data.requiereCambioContrasena ? localPath('/cambiar-contrasena') : localPath(data.rol === 'CLIENTE' ? '/mis-proyectos' : '/dashboard');
@@ -58,6 +60,9 @@ const languageNames = { es: 'ES', en: 'EN', pt: 'PT' };
         : status === 403 ? form.dataset.err403
         : error.message || form.dataset.errGeneric;
       errorBanner.hidden = false;
-    } finally { submitButton.disabled = false; }
+    } finally {
+      submitButton.disabled = false;
+      submitButton.innerHTML = originalContent;
+    }
   });
 </script>

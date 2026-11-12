@@ -14,44 +14,44 @@ const descriptions = {
       <section class="cards-grid" aria-label={t.overview} data-dashboard-metrics>
         <article class="metric-card" data-metric-card="activeProjects">
           <div class="metric-top"><span>{t.activeProjects}</span><span class="metric-icon" aria-hidden="true"><Activity size={18} /></span></div>
-          <div class="metric-value" data-metric="activeProjects">—</div>
+          <div class="metric-value" data-metric="activeProjects"><span class="skeleton skeleton-pill"></span></div>
           <div class="metric-foot">{t.overview}</div>
         </article>
         <article class="metric-card" data-metric-card="completedProjects">
           <div class="metric-top"><span>{t.completedProjects}</span><span class="metric-icon" aria-hidden="true"><CheckCircle2 size={18} /></span></div>
-          <div class="metric-value" data-metric="completedProjects">—</div>
+          <div class="metric-value" data-metric="completedProjects"><span class="skeleton skeleton-pill"></span></div>
           <div class="metric-foot">{t.overview}</div>
         </article>
         <article class="metric-card" data-metric-card="clientsCount" data-nav-role="JEFE,EMPLEADO">
           <div class="metric-top"><span>{t.clientsCount}</span><span class="metric-icon" aria-hidden="true"><ContactRound size={18} /></span></div>
-          <div class="metric-value" data-metric="clientsCount">—</div>
+          <div class="metric-value" data-metric="clientsCount"><span class="skeleton skeleton-pill"></span></div>
           <div class="metric-foot">{t.overview}</div>
         </article>
         <article class="metric-card" data-metric-card="teamCount" data-nav-role="JEFE,EMPLEADO">
           <div class="metric-top"><span>{t.teamCount}</span><span class="metric-icon" aria-hidden="true"><UsersRound size={18} /></span></div>
-          <div class="metric-value" data-metric="teamCount">—</div>
+          <div class="metric-value" data-metric="teamCount"><span class="skeleton skeleton-pill"></span></div>
           <div class="metric-foot">{t.overview}</div>
         </article>
         <article class="metric-card" data-metric-card="averageProgress" data-nav-role="CLIENTE" hidden>
           <div class="metric-top"><span>{t.averageProgress}</span><span class="metric-icon" aria-hidden="true"><TrendingUp size={18} /></span></div>
-          <div class="metric-value" data-metric="averageProgress">—</div>
+          <div class="metric-value" data-metric="averageProgress"><span class="skeleton skeleton-pill"></span></div>
           <div class="metric-foot">{t.overview}</div>
         </article>
         <article class="metric-card" data-metric-card="nextDelivery" data-nav-role="CLIENTE" hidden>
           <div class="metric-top"><span>{t.nextDelivery}</span><span class="metric-icon" aria-hidden="true"><Calendar size={18} /></span></div>
-          <div class="metric-value" data-metric="nextDelivery" style="font-size: 20px;">—</div>
+          <div class="metric-value" data-metric="nextDelivery" style="font-size: 20px;"><span class="skeleton skeleton-pill"></span></div>
           <div class="metric-foot">{t.overview}</div>
         </article>
       </section>
       <section class="dashboard-lower">
-        <article class="panel"><header class="panel-header"><h2>{t.recentProjects}</h2><a class="panel-link" href={locale === 'es' ? '/proyectos' : `/${locale}/proyectos`}>{t.viewAll}</a></header><div data-dashboard-projects><div class="loading-state">{t.loading}</div></div></article>
-        <article class="panel"><header class="panel-header"><h2>{t.projectStatus}</h2></header><div class="bar-chart" data-dashboard-chart></div><div class="summary-list" data-dashboard-summary></div></article>
+        <article class="panel"><header class="panel-header"><h2>{t.recentProjects}</h2><a class="panel-link" href={locale === 'es' ? '/proyectos' : `/${locale}/proyectos`}>{t.viewAll}</a></header><div data-dashboard-projects><div class="table-wrap"><table class="data-table skeleton-table"><thead><tr><th><span class="skeleton skeleton-text" style="width: 80px;"></span></th><th><span class="skeleton skeleton-text" style="width: 60px;"></span></th><th><span class="skeleton skeleton-text" style="width: 70px;"></span></th></tr></thead><tbody><tr><td><span class="skeleton skeleton-text" style="width: 140px;"></span></td><td><span class="skeleton skeleton-text" style="width: 70px;"></span></td><td><span class="skeleton skeleton-text" style="width: 100px;"></span></td></tr><tr><td><span class="skeleton skeleton-text" style="width: 110px;"></span></td><td><span class="skeleton skeleton-text" style="width: 60px;"></span></td><td><span class="skeleton skeleton-text" style="width: 90px;"></span></td></tr><tr><td><span class="skeleton skeleton-text" style="width: 150px;"></span></td><td><span class="skeleton skeleton-text" style="width: 80px;"></span></td><td><span class="skeleton skeleton-text" style="width: 105px;"></span></td></tr></tbody></table></div></div></article>
+        <article class="panel"><header class="panel-header"><h2>{t.projectStatus}</h2></header><div class="bar-chart" data-dashboard-chart><div class="skeleton-bar-wrap" style="width: 100%;"><div class="skeleton-bar-col"><div class="skeleton skeleton-bar" style="height: 65%;"></div><span class="skeleton skeleton-text" style="width: 32px; height: 9px;"></span></div><div class="skeleton-bar-col"><div class="skeleton skeleton-bar" style="height: 40%;"></div><span class="skeleton skeleton-text" style="width: 32px; height: 9px;"></span></div><div class="skeleton-bar-col"><div class="skeleton skeleton-bar" style="height: 85%;"></div><span class="skeleton skeleton-text" style="width: 32px; height: 9px;"></span></div><div class="skeleton-bar-col"><div class="skeleton skeleton-bar" style="height: 20%;"></div><span class="skeleton skeleton-text" style="width: 32px; height: 9px;"></span></div></div></div><div class="summary-list" data-dashboard-summary><div class="skeleton-row"><span class="skeleton skeleton-text" style="width: 70px;"></span><span class="skeleton skeleton-text" style="width: 25px;"></span></div><div class="skeleton-row"><span class="skeleton skeleton-text" style="width: 85px;"></span><span class="skeleton skeleton-text" style="width: 25px;"></span></div><div class="skeleton-row"><span class="skeleton skeleton-text" style="width: 65px;"></span><span class="skeleton skeleton-text" style="width: 25px;"></span></div></div></article>
       </section>
     </>}
-    {view === 'portal' && <section class="cards-grid" data-project-cards><div class="panel loading-state">{t.loading}</div></section>}
+    {view === 'portal' && <section class="cards-grid" data-project-cards><article class="panel metric-card skeleton-card"><div class="skeleton skeleton-text" style="width: 40%; height: 18px;"></div><div class="skeleton skeleton-text" style="width: 70%;"></div><div class="skeleton skeleton-text" style="width: 50%;"></div><div class="skeleton skeleton-pill" style="width: 100%; height: 36px; margin-top: 12px;"></div></article><article class="panel metric-card skeleton-card"><div class="skeleton skeleton-text" style="width: 45%; height: 18px;"></div><div class="skeleton skeleton-text" style="width: 65%;"></div><div class="skeleton skeleton-text" style="width: 55%;"></div><div class="skeleton skeleton-pill" style="width: 100%; height: 36px; margin-top: 12px;"></div></article></section>}
     {!['dashboard', 'portal'].includes(view) && <section class="panel" data-list-panel>
       <div class="list-toolbar"><label class="search-box"><span aria-hidden="true">⌕</span><span class="sr-only">{t.search}</span><input type="search" placeholder={t.search} data-list-search /></label><span class="toolbar-count" data-record-count></span></div>
-      <div data-list-table><div class="loading-state">{t.loading}</div></div>
+      <div data-list-table><div class="table-wrap"><table class="data-table skeleton-table"><thead><tr><th><span class="skeleton skeleton-text" style="width: 80px;"></span></th><th><span class="skeleton skeleton-text" style="width: 100px;"></span></th><th><span class="skeleton skeleton-text" style="width: 90px;"></span></th><th><span class="skeleton skeleton-text" style="width: 70px;"></span></th></tr></thead><tbody><tr><td><span class="skeleton skeleton-text" style="width: 120px;"></span></td><td><span class="skeleton skeleton-text" style="width: 140px;"></span></td><td><span class="skeleton skeleton-text" style="width: 90px;"></span></td><td><span class="skeleton skeleton-text" style="width: 60px;"></span></td></tr><tr><td><span class="skeleton skeleton-text" style="width: 110px;"></span></td><td><span class="skeleton skeleton-text" style="width: 130px;"></span></td><td><span class="skeleton skeleton-text" style="width: 85px;"></span></td><td><span class="skeleton skeleton-text" style="width: 60px;"></span></td></tr><tr><td><span class="skeleton skeleton-text" style="width: 140px;"></span></td><td><span class="skeleton skeleton-text" style="width: 150px;"></span></td><td><span class="skeleton skeleton-text" style="width: 95px;"></span></td><td><span class="skeleton skeleton-text" style="width: 60px;"></span></td></tr></tbody></table></div></div>
     </section>}
     {view === 'projects' && <section class="panel" data-project-detail-panel hidden></section>}
   </div>
