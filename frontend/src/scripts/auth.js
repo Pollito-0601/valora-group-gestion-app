@@ -25,6 +25,8 @@ async function request(path, options = {}) {
   if (response.status === 401 && path !== '/auth/login') {
     localStorage.removeItem('token');
     localStorage.removeItem('valora-role');
+    localStorage.removeItem('valora-user-name');
+    localStorage.removeItem('valora-user-email');
   }
   return readResponse(response);
 }
@@ -64,11 +66,103 @@ async function detectRole() {
   return 'EMPLEADO';
 }
 
+export function parseJwt(token) {
+  if (!token) return null;
+  try {
+    const base64Url = token.split('.')[1];
+    if (!base64Url) return null;
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const jsonPayload = decodeURIComponent(
+      atob(base64)
+        .split('')
+        .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+        .join('')
+    );
+    return JSON.parse(jsonPayload);
+  } catch {
+    return null;
+  }
+}
+
+export function formatInitials(name = '') {
+  if (!name) return 'VG';
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+  return name.slice(0, 2).toUpperCase();
+}
+
+function deriveNameFromEmail(email = '') {
+  if (!email) return '';
+  const username = email.split('@')[0] || '';
+  return username
+    .split(/[._-]/)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
+    .join(' ');
+}
+
 export const auth = {
   getToken: () => localStorage.getItem('token'),
   getRole: () => localStorage.getItem('valora-role'),
+  getUserName: () => localStorage.getItem('valora-user-name'),
+  setUserName(name) {
+    if (name) localStorage.setItem('valora-user-name', name);
+    else localStorage.removeItem('valora-user-name');
+  },
+  getUserEmail() {
+    const cached = localStorage.getItem('valora-user-email');
+    if (cached) return cached;
+    const claims = parseJwt(this.getToken());
+    return claims?.sub || '';
+  },
+  getFallbackName(role) {
+    const email = this.getUserEmail();
+    const derived = deriveNameFromEmail(email);
+    if (derived) return derived;
+    return role === 'JEFE' ? 'Administrador' : role === 'CLIENTE' ? 'Cliente' : 'Empleado';
+  },
+  getInitials(name) {
+    return formatInitials(name || this.getUserName() || this.getUserEmail());
+  },
+  async resolveUserProfile() {
+    const cached = this.getUserName();
+    const role = this.getRole();
+    const email = this.getUserEmail();
+    const claims = parseJwt(this.getToken());
+    const userId = claims?.id;
+
+    if (cached) return { name: cached, role, email };
+
+    try {
+      if (role === 'JEFE') {
+        const users = await api.get('/usuarios');
+        const user = users.find((u) => (userId && String(u.id) === String(userId)) || (email && u.correo?.toLowerCase() === email.toLowerCase()));
+        if (user?.nombre) {
+          this.setUserName(user.nombre);
+          return { name: user.nombre, role, email };
+        }
+      } else if (role === 'EMPLEADO') {
+        const projects = await api.get('/proyectos');
+        const proj = projects.find((p) => (userId && String(p.idEmpleadoResponsable) === String(userId)) && p.nombreEmpleadoResponsable);
+        if (proj?.nombreEmpleadoResponsable) {
+          this.setUserName(proj.nombreEmpleadoResponsable);
+          return { name: proj.nombreEmpleadoResponsable, role, email };
+        }
+      }
+    } catch {
+      // Fall through to fallback
+    }
+
+    const fallback = this.getFallbackName(role);
+    this.setUserName(fallback);
+    return { name: fallback, role, email };
+  },
   setSession(token) { localStorage.setItem('token', token); },
   async login(correo, contrasena) {
+    localStorage.setItem('valora-user-email', correo);
+    localStorage.removeItem('valora-user-name');
     const response = await fetch(`${API_URL}/auth/login`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ correo, contrasena }),
@@ -78,8 +172,15 @@ export const auth = {
     // Temporary-password accounts may call only the password-change endpoint.
     // Resolve their role only after that required change has completed.
     if (data.requiereCambioContrasena) return data;
-    try { data.rol = await this.resolveRole(); }
-    catch (error) { localStorage.removeItem('token'); throw error; }
+    try {
+      data.rol = await this.resolveRole();
+      await this.resolveUserProfile().catch(() => {});
+    } catch (error) {
+      localStorage.removeItem('token');
+      localStorage.removeItem('valora-user-name');
+      localStorage.removeItem('valora-user-email');
+      throw error;
+    }
     return data;
   },
   async resolveRole() {
@@ -95,6 +196,8 @@ export const auth = {
     try { if (this.getToken()) await api.post('/auth/logout'); } catch { /* Always clear the local session. */ }
     localStorage.removeItem('token');
     localStorage.removeItem('valora-role');
+    localStorage.removeItem('valora-user-name');
+    localStorage.removeItem('valora-user-email');
     window.location.href = '/login';
   },
 };

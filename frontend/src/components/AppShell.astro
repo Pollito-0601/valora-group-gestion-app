@@ -43,7 +43,7 @@ const locales = [{ code: 'es', label: 'ES' }, { code: 'en', label: 'EN' }, { cod
         ))}
       </nav>
       <div class="sidebar-bottom">
-        <div class="profile-mini"><span class="avatar" data-profile-avatar>VG</span><span class="profile-copy"><span class="profile-role" data-profile-role>Valora Group</span><span class="profile-org" data-profile-org>{t.workspace}</span></span></div>
+        <div class="profile-mini"><span class="avatar" data-profile-avatar>--</span><span class="profile-copy"><span class="profile-role" data-profile-name>{t.loading}</span><span class="profile-org" data-profile-role>--</span></span></div>
         <div class="sidebar-footer">© {new Date().getFullYear()} Valora Group</div>
       </div>
     </aside>
@@ -112,11 +112,26 @@ const locales = [{ code: 'es', label: 'ES' }, { code: 'en', label: 'EN' }, { cod
       window.location.href = '/login';
     } else {
       const labels = shell.querySelector('[data-role-pill]');
-      const name = shell.querySelector('[data-profile-role]');
-      const org = shell.querySelector('[data-profile-org]');
-      if (labels) labels.textContent = shell.dataset[`role${role[0]}${role.slice(1).toLowerCase()}`] || role;
-      if (name) name.textContent = role === 'JEFE' ? 'Valora Group' : role === 'CLIENTE' ? 'Portal cliente' : 'Equipo Valora';
-      if (org) org.textContent = role === 'JEFE' ? 'Administración' : role === 'CLIENTE' ? 'Cuenta de cliente' : 'Equipo interno';
+      const profileName = shell.querySelector('[data-profile-name]');
+      const profileRole = shell.querySelector('[data-profile-role]');
+      const profileAvatar = shell.querySelector('[data-profile-avatar]');
+      const roleLabel = shell.dataset[`role${role[0]}${role.slice(1).toLowerCase()}`] || role;
+      if (labels) labels.textContent = roleLabel;
+      if (profileRole) profileRole.textContent = roleLabel;
+      const cachedName = auth.getUserName();
+      const initialName = cachedName || auth.getFallbackName(role);
+      if (profileName) profileName.textContent = initialName;
+      if (profileAvatar) profileAvatar.textContent = auth.getInitials(initialName);
+
+      if (!cachedName) {
+        auth.resolveUserProfile().then((profile) => {
+          if (profile?.name) {
+            if (profileName) profileName.textContent = profile.name;
+            if (profileAvatar) profileAvatar.textContent = auth.getInitials(profile.name);
+          }
+        }).catch(() => {});
+      }
+
       shell.querySelectorAll('[data-nav-role]').forEach((link) => {
         const allowed = link.getAttribute('data-nav-role')?.split(',') || [];
         link.toggleAttribute('hidden', !allowed.includes(role));
