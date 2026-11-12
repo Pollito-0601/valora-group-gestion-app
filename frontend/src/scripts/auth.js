@@ -27,16 +27,60 @@ async function request(path, options = {}) {
     localStorage.removeItem('valora-role');
     localStorage.removeItem('valora-user-name');
     localStorage.removeItem('valora-user-email');
+    clearCache();
   }
   return readResponse(response);
 }
 
+const CACHE_TTL_MS = 120000;
+
+function getCached(path) {
+  try {
+    const raw = sessionStorage.getItem(`valora_cache_${path}`);
+    if (!raw) return null;
+    const { time, data } = JSON.parse(raw);
+    if (Date.now() - time < CACHE_TTL_MS) return data;
+  } catch {}
+  return null;
+}
+
+function setCached(path, data) {
+  try {
+    sessionStorage.setItem(`valora_cache_${path}`, JSON.stringify({ time: Date.now(), data }));
+  } catch {}
+}
+
+export function clearCache() {
+  try {
+    Object.keys(sessionStorage).forEach((key) => {
+      if (key.startsWith('valora_cache_')) sessionStorage.removeItem(key);
+    });
+  } catch {}
+}
+
 export const api = {
   request,
-  get: (path) => request(path),
-  post: (path, body) => request(path, { method: 'POST', body: JSON.stringify(body) }),
-  put: (path, body) => request(path, { method: 'PUT', body: JSON.stringify(body) }),
-  patch: (path, body) => request(path, { method: 'PATCH', ...(body === undefined ? {} : { body: JSON.stringify(body) }) }),
+  async get(path, bypassCache = false) {
+    if (!bypassCache) {
+      const cached = getCached(path);
+      if (cached !== null) return cached;
+    }
+    const data = await request(path);
+    setCached(path, data);
+    return data;
+  },
+  async post(path, body) {
+    clearCache();
+    return request(path, { method: 'POST', body: JSON.stringify(body) });
+  },
+  async put(path, body) {
+    clearCache();
+    return request(path, { method: 'PUT', body: JSON.stringify(body) });
+  },
+  async patch(path, body) {
+    clearCache();
+    return request(path, { method: 'PATCH', ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+  },
 };
 
 async function detectRole() {
@@ -198,6 +242,7 @@ export const auth = {
     localStorage.removeItem('valora-role');
     localStorage.removeItem('valora-user-name');
     localStorage.removeItem('valora-user-email');
+    clearCache();
     window.location.href = '/login';
   },
 };
