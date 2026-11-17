@@ -4,9 +4,9 @@
 <svg
    version="1.1"
    id="svg1"
-   width="2005.177"
+   width="2111.177"
    height="491.69806"
-   viewBox="0 0 2005.177 491.69806"
+   viewBox="0 0 2111.177 491.69806"
    sodipodi:docname="Valora-completo.svg"
    inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
@@ -103,9 +103,9 @@
      inkscape:pageopacity="0.0"
      inkscape:pagecheckerboard="0"
      inkscape:deskcolor="#d1d1d1"
-     inkscape:zoom="0.6139971"
-     inkscape:cx="926.71447"
-     inkscape:cy="113.19272"
+     inkscape:zoom="0.43416151"
+     inkscape:cx="1065.2718"
+     inkscape:cy="-74.856935"
      inkscape:window-width="1920"
      inkscape:window-height="1111"
      inkscape:window-x="-9"
@@ -127,34 +127,34 @@
          xml:space="preserve"
          id="text3"
          style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:266.667px;font-family:Cinzel;-inkscape-font-specification:'Cinzel Medium';word-spacing:0px;writing-mode:lr-tb;direction:ltr;white-space:pre;shape-inside:url(#rect3);fill:url(#linearGradient4);stroke:#997a00;stroke-width:0.3;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0.98;paint-order:stroke markers fill"
-         transform="translate(74.104554,35.830788)"><tspan
+         transform="translate(180.10455,35.830788)"><tspan
            x="729.64453"
            y="324.94493"
-           id="tspan3">V A L O R A</tspan></text>
+           id="tspan1">V A L O R A</tspan></text>
       <text
          xml:space="preserve"
          id="text3-5"
          style="font-style:normal;font-variant:normal;font-weight:500;font-stretch:normal;font-size:160px;font-family:Cinzel;-inkscape-font-specification:'Cinzel Medium';writing-mode:lr-tb;direction:ltr;white-space:pre;shape-inside:url(#rect3-2);fill:url(#linearGradient8);stroke:#997a00;stroke-width:0.3;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0.98;paint-order:stroke markers fill"
-         transform="matrix(1.0370158,0,0,0.99995283,414.40454,298.70198)"><tspan
+         transform="matrix(0.95292932,0,0,1.0000768,559.95901,298.67987)"><tspan
            x="729.64453"
            y="234.38085"
-           id="tspan4">G R O U P</tspan></text>
+           id="tspan2">G R O U P</tspan></text>
       <rect
-         style="fill:#997a00;fill-opacity:0.98;stroke:#997a00;stroke-width:0.398864;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0.98;paint-order:stroke markers fill"
+         style="fill:#997a00;fill-opacity:0.98;stroke:#997a00;stroke-width:0.382375;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0.98;paint-order:stroke markers fill"
          id="rect4-2"
-         width="195.48849"
-         height="6.506135"
-         x="2013.2861"
-         y="476.24521"
-         ry="3.2530675" />
+         width="179.6373"
+         height="6.5069413"
+         x="2029.1952"
+         y="476.24512"
+         ry="3.2534707" />
       <rect
-         style="fill:#997a00;fill-opacity:0.98;stroke:#997a00;stroke-width:0.398864;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0.98;paint-order:stroke markers fill"
+         style="fill:#997a00;fill-opacity:0.98;stroke:#997a00;stroke-width:0.382375;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:0.98;paint-order:stroke markers fill"
          id="rect4-2-8"
-         width="195.48849"
-         height="6.506135"
-         x="902.33301"
-         y="474.32657"
-         ry="3.2530675" />
+         width="179.6373"
+         height="6.5069413"
+         x="1008.3238"
+         y="474.32623"
+         ry="3.2534707" />
     </g>
   </g>
 </svg>
