@@ -1,8 +1,8 @@
-## Valora Group · Gestión
+# Valora Group · Gestión
 
 Frontend estático construido con Astro para el espacio de gestión de Valora Group. La app se publica en `https://app.valoragroup.online`, separada del sitio corporativo.
 
-### Desarrollo
+## Desarrollo
 
 ```sh
 npm install
