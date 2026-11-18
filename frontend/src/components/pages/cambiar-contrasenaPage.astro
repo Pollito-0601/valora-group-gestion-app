@@ -1,0 +1,91 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getLocalizedPath } from '../../scripts/i18n.js';
+import { Eye, EyeClosed, ArrowRight } from 'lucide-astro';
+const { t, locale } = Astro.props;
+---
+<BaseLayout title={t.changePasswordTitle}>
+  <main class="auth-page">
+    <section class="auth-brand" aria-label="Valora Group"><a class="auth-brand-mark" href={getLocalizedPath(locale, '/')}><img class="auth-brand-icon" src="/favicon.svg" alt="" width="36" height="36" /><img class="auth-brand-name" src="/Valora-nombre.svg" alt="Valora Group" height="24" /></a><div class="auth-brand-content"><span class="auth-eyebrow">{t.loginEyebrow}</span><h1>{t.loginHeadline}</h1><p>{t.loginSupporting}</p></div><div class="auth-footnote">© {new Date().getFullYear()} Valora Group</div></section>
+    <section class="auth-panel"><div class="auth-form-wrap"><div class="page-kicker">{t.secureAccess}</div><h2>{t.changePasswordTitle}</h2><p class="auth-subtitle">{t.changePasswordDescription}</p>
+      <div id="error-message" class="auth-alert" role="alert" hidden></div>
+      <button type="button" class="secondary-button" data-retry-profile hidden>{t.retry}</button>
+      <form id="change-password-form" data-err-profile={t.profileError} data-err-incorrect-password={t.IncorrectPassword} data-err-mismatch={t.passwordMismatchError} data-err-generic={t.unexpectedError}>
+        <div class="auth-field"><label for="actual">{t.password}</label><div class="password-wrap"><input type="password" id="actual" required autocomplete="current-password" /><button type="button" class="password-toggle" data-show-password="actual" data-show-label={t.showPassword} data-hide-label={t.hidePassword} aria-label={t.showPassword} aria-pressed="false"><EyeClosed class="eyeclosed-icon" size={17} /><Eye class="eye-icon" size={17} hidden /></button></div></div>
+        <div class="auth-field"><label for="nueva">{t.newPassword}</label><div class="password-wrap"><input type="password" id="nueva" minlength="8" required autocomplete="new-password" /><button type="button" class="password-toggle" data-show-password="nueva" data-show-label={t.showPassword} data-hide-label={t.hidePassword} aria-label={t.showPassword} aria-pressed="false"><EyeClosed class="eyeclosed-icon" size={17} /><Eye class="eye-icon" size={17} hidden /></button></div></div>
+        <div class="auth-field"><label for="confirmar">{t.confirmPassword}</label><div class="password-wrap"><input type="password" id="confirmar" minlength="8" required autocomplete="new-password" /></div></div>
+        <button class="primary-button auth-submit" type="submit" id="submit-button">{t.changePasswordButton}<ArrowRight size={16} /></button>
+      </form>
+    </div></section>
+  </main>
+</BaseLayout>
+<script>
+  import { auth } from '../../scripts/auth.js';
+  const form = document.getElementById('change-password-form');
+  const errorBanner = document.getElementById('error-message');
+  const submit = document.getElementById('submit-button');
+  const passwordToggles = document.querySelectorAll('[data-show-password]');
+  passwordToggles.forEach((toggle) => {
+    toggle.addEventListener('click', () => {
+      const inputId = toggle.dataset.showPassword;
+      const input = document.getElementById(inputId);
+
+      const isPassword = input.type === 'password';
+      input.type = isPassword ? 'text' : 'password';
+
+      toggle.setAttribute('aria-pressed', String(isPassword));
+      toggle.setAttribute('aria-label', isPassword ? toggle.dataset.hideLabel : toggle.dataset.showLabel);
+
+      toggle.querySelector('.eyeclosed-icon')?.toggleAttribute('hidden', isPassword);
+      toggle.querySelector('.eye-icon')?.toggleAttribute('hidden', !isPassword);
+
+      if (inputId === 'nueva') {
+        const confirmInput = document.getElementById('confirmar');
+        confirmInput.type = isPassword ? 'text' : 'password';
+      }
+    });
+  });
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault(); errorBanner.hidden = true;
+    const actual = document.getElementById('actual').value;
+    const nueva = document.getElementById('nueva').value;
+    const confirmar = document.getElementById('confirmar').value;
+    if (nueva !== confirmar) { errorBanner.textContent = form.dataset.errMismatch; errorBanner.hidden = false; return; }
+    submit.disabled = true;
+    const originalContent = submit.innerHTML;
+    submit.innerHTML = `<span class="spinner" aria-hidden="true"></span>`;
+    try {
+      await auth.cambiarContrasena(actual, nueva);
+      let role;
+      try { role = await auth.resolveRole(); }
+      catch (error) {
+        errorBanner.textContent = form.dataset.errProfile;
+        errorBanner.hidden = false;
+        document.querySelector('[data-retry-profile]')?.removeAttribute('hidden');
+        console.error('Valora profile detection failed after password change', error);
+        return;
+      }
+      const locale = document.documentElement.lang || 'es';
+      const path = role === 'CLIENTE' ? '/mis-proyectos' : '/dashboard';
+      window.location.href = locale === 'es' ? path : `/${locale}${path}`;
+    } catch (error) {
+      errorBanner.textContent = error.status === 400 ? form.dataset.errIncorrectPassword : error.message || form.dataset.errGeneric;
+      errorBanner.hidden = false;
+    } finally {
+      submit.disabled = false;
+      submit.innerHTML = originalContent;
+    }
+  });
+  document.querySelector('[data-retry-profile]')?.addEventListener('click', async () => {
+    try {
+      const role = await auth.resolveRole();
+      const locale = document.documentElement.lang || 'es';
+      const path = role === 'CLIENTE' ? '/mis-proyectos' : '/dashboard';
+      window.location.href = locale === 'es' ? path : `/${locale}${path}`;
+    } catch (error) {
+      errorBanner.textContent = form.dataset.errProfile;
+      errorBanner.hidden = false;
+      console.error('Valora profile detection retry failed', error);
+    }
+  });
+</script>

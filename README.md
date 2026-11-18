@@ -18,6 +18,13 @@ Agilizar la gestión de Valora Group mediante una aplicación independiente que 
 - Esquema inicial de MySQL administrado mediante migraciones Flyway: usuarios, roles, permisos, clientes, empleados, proyectos e historial.
 - Autenticación stateless mediante JWT, contraseñas con BCrypt y autorización basada en roles.
 - Gestión inicial de roles disponible mediante la API REST.
+- CRUD completos para los objetos.
+- Se garantiza que un cliente que tenga un proyecto activo tenga una cuenta, y que se desactive luego de 10 días en caso de finalizar su proyecto.
+- Entrega de contraseña temporal por correo.
+- Restricción de acceso por tokens usando blacklist.
+- Ejecución de pruebas unitarias para garantizar el funcionamiento de logica de negocio y bloqueo de tokens.
+- Versión inicial de la API REST finalizada.
+- Versión actual: 0.1.0 (MVP - API REST finalizada y Web en desarrollo).
 - Meta: versión 1.0 funcional, entregada a inicios de noviembre de 2026 (ver [scope.md](/docs/scope.md) y [roadmap.md](/docs/roadmap.md)).
 
 ---
