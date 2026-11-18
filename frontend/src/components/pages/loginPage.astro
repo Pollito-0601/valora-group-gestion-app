@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getLocalizedPath } from '../../scripts/i18n.js';
-import { Eye, EyeOff, ArrowRight } from 'lucide-astro';
+import { Eye, EyeClosed, ArrowRight } from 'lucide-astro';
 const { t, locale } = Astro.props;
 const languageNames = { es: 'ES', en: 'EN', pt: 'PT' };
 ---
@@ -20,7 +20,7 @@ const languageNames = { es: 'ES', en: 'EN', pt: 'PT' };
         <div id="error-message" class="auth-alert" role="alert" hidden></div>
         <form id="login-form" data-err401={t.InvalidCredentialsError} data-err403={t.AccountDisabledError} data-err-profile={t.profileError} data-err-generic={t.unexpectedError}>
           <div class="auth-field"><label for="correo">{t.email}</label><input type="email" id="correo" name="correo" placeholder="nombre@empresa.com" required autocomplete="username" /></div>
-          <div class="auth-field"><label for="contrasena">{t.password}</label><div class="password-wrap"><input type="password" id="contrasena" name="contrasena" required autocomplete="current-password" /><button class="password-toggle" type="button" id="mostrar-contrasena" data-show-label={t.showPassword} data-hide-label={t.hidePassword} aria-label={t.showPassword}><Eye size={17} /></button></div></div>
+          <div class="auth-field"><label for="contrasena">{t.password}</label><div class="password-wrap"><input type="password" id="contrasena" name="contrasena" required autocomplete="current-password" /><button class="password-toggle" type="button" id="mostrar-contrasena" data-show-label={t.showPassword} data-hide-label={t.hidePassword} aria-label={t.showPassword} aria-pressed="false"><EyeClosed class="eyeclosed-icon" size={17} /><Eye class="eye-icon" size={17} hidden /></button></div></div>
           <button class="primary-button auth-submit" type="submit" id="submit-button">{t.loginButton}<ArrowRight size={16} /></button>
         </form>
         <nav class="auth-language" aria-label={t.language}>{Object.entries(languageNames).map(([code,label]) => <a href={getLocalizedPath(code, Astro.url.pathname)} aria-current={code === locale ? 'true' : undefined}>{label}</a>)}</nav>
@@ -42,6 +42,8 @@ const languageNames = { es: 'ES', en: 'EN', pt: 'PT' };
     password.type = visible ? 'text' : 'password';
     showPassword.setAttribute('aria-pressed', String(visible));
     showPassword.setAttribute('aria-label', visible ? showPassword.dataset.hideLabel : showPassword.dataset.showLabel);
+    showPassword.querySelector('.eyeclosed-icon')?.toggleAttribute('hidden', visible);
+    showPassword.querySelector('.eye-icon')?.toggleAttribute('hidden', !visible);
   });
   form?.addEventListener('submit', async (event) => {
     event.preventDefault();

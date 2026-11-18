@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getLocalizedPath } from '../../scripts/i18n.js';
-import { Eye, ArrowRight } from 'lucide-astro';
+import { Eye, EyeClosed, ArrowRight } from 'lucide-astro';
 const { t, locale } = Astro.props;
 ---
 <BaseLayout title={t.changePasswordTitle}>
@@ -11,9 +11,9 @@ const { t, locale } = Astro.props;
       <div id="error-message" class="auth-alert" role="alert" hidden></div>
       <button type="button" class="secondary-button" data-retry-profile hidden>{t.retry}</button>
       <form id="change-password-form" data-err-profile={t.profileError} data-err-incorrect-password={t.IncorrectPassword} data-err-mismatch={t.passwordMismatchError} data-err-generic={t.unexpectedError}>
-        <div class="auth-field"><label for="actual">{t.password}</label><input type="password" id="actual" required autocomplete="current-password" /></div>
-        <div class="auth-field"><label for="nueva">{t.newPassword}</label><div class="password-wrap"><input type="password" id="nueva" minlength="8" required autocomplete="new-password" /><button type="button" class="password-toggle" data-show-password="nueva" aria-label={t.password}><Eye size={17} /></button></div></div>
-        <div class="auth-field"><label for="confirmar">{t.confirmPassword}</label><input type="password" id="confirmar" minlength="8" required autocomplete="new-password" /></div>
+        <div class="auth-field"><label for="actual">{t.password}</label><div class="password-wrap"><input type="password" id="actual" required autocomplete="current-password" /><button type="button" class="password-toggle" data-show-password="actual" data-show-label={t.showPassword} data-hide-label={t.hidePassword} aria-label={t.showPassword} aria-pressed="false"><EyeClosed class="eyeclosed-icon" size={17} /><Eye class="eye-icon" size={17} hidden /></button></div></div>
+        <div class="auth-field"><label for="nueva">{t.newPassword}</label><div class="password-wrap"><input type="password" id="nueva" minlength="8" required autocomplete="new-password" /><button type="button" class="password-toggle" data-show-password="nueva" data-show-label={t.showPassword} data-hide-label={t.hidePassword} aria-label={t.showPassword} aria-pressed="false"><EyeClosed class="eyeclosed-icon" size={17} /><Eye class="eye-icon" size={17} hidden /></button></div></div>
+        <div class="auth-field"><label for="confirmar">{t.confirmPassword}</label><div class="password-wrap"><input type="password" id="confirmar" minlength="8" required autocomplete="new-password" /></div></div>
         <button class="primary-button auth-submit" type="submit" id="submit-button">{t.changePasswordButton}<ArrowRight size={16} /></button>
       </form>
     </div></section>
@@ -24,9 +24,27 @@ const { t, locale } = Astro.props;
   const form = document.getElementById('change-password-form');
   const errorBanner = document.getElementById('error-message');
   const submit = document.getElementById('submit-button');
-  const show = document.querySelector('[data-show-password]');
-  const input = document.getElementById('nueva');
-  show?.addEventListener('click', () => { input.type = input.type === 'password' ? 'text' : 'password'; });
+  const passwordToggles = document.querySelectorAll('[data-show-password]');
+  passwordToggles.forEach((toggle) => {
+    toggle.addEventListener('click', () => {
+      const inputId = toggle.dataset.showPassword;
+      const input = document.getElementById(inputId);
+
+      const isPassword = input.type === 'password';
+      input.type = isPassword ? 'text' : 'password';
+
+      toggle.setAttribute('aria-pressed', String(isPassword));
+      toggle.setAttribute('aria-label', isPassword ? toggle.dataset.hideLabel : toggle.dataset.showLabel);
+
+      toggle.querySelector('.eyeclosed-icon')?.toggleAttribute('hidden', isPassword);
+      toggle.querySelector('.eye-icon')?.toggleAttribute('hidden', !isPassword);
+
+      if (inputId === 'nueva') {
+        const confirmInput = document.getElementById('confirmar');
+        confirmInput.type = isPassword ? 'text' : 'password';
+      }
+    });
+  });
   form?.addEventListener('submit', async (event) => {
     event.preventDefault(); errorBanner.hidden = true;
     const actual = document.getElementById('actual').value;
