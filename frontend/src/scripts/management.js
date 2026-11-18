@@ -255,11 +255,28 @@ async function renderDashboard(root, role, t, locale, fail) {
     const [projects, clients, employees] = isClient
       ? [await api.get('/proyectos/mis-proyectos'), [], []]
       : await Promise.all([api.get('/proyectos'), api.get('/clientes'), role === 'JEFE' ? api.get('/empleados') : Promise.resolve([])]);
+    const activeStates = ['PENDIENTE', 'EN_PROGRESO'];
+    const activeList = projects.filter((item) => activeStates.includes(item.estado));
+
+    // Progreso promedio de los proyectos no cancelados
+    const tracked = projects.filter((item) => item.estado !== 'CANCELADO');
+    const averageProgress = tracked.length
+      ? Math.round(tracked.reduce((sum, item) => sum + (Number(item.porcentajeProgreso) || 0), 0) / tracked.length)
+      : null;
+
+    const now = new Date();
+    const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const upcoming = activeList
+      .filter((item) => item.fechaFinEstimada && String(item.fechaFinEstimada).slice(0, 10) >= todayKey)
+      .sort((a, b) => String(a.fechaFinEstimada).localeCompare(String(b.fechaFinEstimada)))[0];
+
     const counts = {
-      activeProjects: projects.filter((item) => ['PENDIENTE','EN_PROGRESO'].includes(item.estado)).length,
+      activeProjects: activeList.length,
       completedProjects: projects.filter((item) => item.estado === 'FINALIZADO').length,
       clientsCount: isClient ? '—' : clients.length,
       teamCount: role === 'JEFE' ? employees.length : '—',
+      averageProgress: averageProgress === null ? '—' : `${averageProgress}%`,
+      nextDelivery: upcoming ? dateLabel(upcoming.fechaFinEstimada, locale) : '—',
     };
     Object.entries(counts).forEach(([key, value]) => { const el = root.querySelector(`[data-metric="${key}"]`); if (el) el.textContent = value; });
     const rows = projects.slice(0, 5).map((project) => `<tr><td class="table-primary">${escapeHtml(project.nombre)}${project.nombreCliente ? `<span class="cell-sub">${escapeHtml(project.nombreCliente)}</span>` : ''}</td><td><span class="status-badge ${statusClass(project.estado)}">${escapeHtml(statusLabel(project.estado, t))}</span></td><td><div class="progress-cell"><div class="progress-label"><span>${escapeHtml(t.progress)}</span><span>${Number(project.porcentajeProgreso)}%</span></div><div class="progress-track"><div class="progress-fill" style="width:${Math.min(100, Math.max(0, Number(project.porcentajeProgreso)))}%"></div></div></div></td></tr>`).join('');
