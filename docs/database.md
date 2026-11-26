@@ -91,6 +91,7 @@ Migraciones recomendadas: Flyway (o Liquibase).
 - Identificador.
 - Nombre.
 - Descripción.
+- Dirección.
 - Cliente.
 - Empleado responsable.
 - Estado.
@@ -209,6 +210,7 @@ erDiagram
         uuid id_empleado_responsable FK
         string nombre
         string descripcion
+        string direccion
         string estado
         int porcentaje_progreso
         date fecha_inicio
