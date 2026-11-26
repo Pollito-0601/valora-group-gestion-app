@@ -20,6 +20,7 @@ import com.valoragroup.infraestructura.persistencia.RolRepository;
 import com.valoragroup.presentacion.dto.AsignarRolesRequest;
 import com.valoragroup.dominio.Rol;
 import com.valoragroup.dominio.UsuarioRol;
+import com.valoragroup.dominio.Cliente;
 import com.valoragroup.infraestructura.email.EmailService;
 import com.valoragroup.infraestructura.seguridad.PasswordService;
 
@@ -43,7 +44,7 @@ public class UsuarioService {
 
     public UsuarioResponse crear(UsuarioRequest request) {
         String correo = request.correo().trim();
-        if (usuarioRepository.existsByCorreo(correo)) {
+        if (usuarioRepository.existsByCorreoIgnoreCase(correo)) {
             throw new OperacionInvalidaException("El correo " + correo + " ya se encuentra registrado.");
         }
         if (clienteRepository.existsByCorreoIgnoreCase(correo)) {
@@ -59,6 +60,33 @@ public class UsuarioService {
         emailService.enviarContrasena(request.correo(), contrasenaHashAleatoria.get(0));
 
         return new UsuarioResponse(guardado.getId(), guardado.getNombre(), guardado.getCorreo(), guardado.getEstado(), guardado.isRequiereCambioContrasena(), guardado.getFechaExpiracionAcceso());
+    }
+
+    @Transactional
+    public Usuario crearCuentaCliente(Cliente cliente) {
+        String correo = cliente.getCorreo().trim();
+        if (usuarioRepository.findByCorreoIgnoreCase(correo).isPresent()) {
+            throw new OperacionInvalidaException("Ya existe una cuenta con el correo " + correo + ".");
+        }
+
+        List<String> credenciales = generarContrasenaAleatoria();
+        Usuario usuario = usuarioRepository.save(new Usuario(cliente.getNombre(), correo, credenciales.get(1)));
+        Rol rolCliente = rolRepository.findByNombre("CLIENTE")
+                .orElseThrow(() -> new RecursoNoEncontradoException("Rol 'CLIENTE' no encontrado."));
+        usuarioRolRepository.save(new UsuarioRol(usuario, rolCliente));
+        emailService.enviarContrasena(correo, credenciales.get(0));
+        return usuario;
+    }
+
+    @Transactional
+    public void agregarRolSiFalta(UUID idUsuario, String nombreRol) {
+        Usuario usuario = usuarioRepository.findById(idUsuario)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
+        Rol rol = rolRepository.findByNombre(nombreRol)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Rol '" + nombreRol + "' no encontrado."));
+        boolean yaAsignado = usuarioRolRepository.findByUsuarioId(idUsuario).stream()
+                .anyMatch(asignacion -> asignacion.getRol().getId().equals(rol.getId()));
+        if (!yaAsignado) usuarioRolRepository.save(new UsuarioRol(usuario, rol));
     }
 
     private List<String> generarContrasenaAleatoria() {
@@ -101,7 +129,7 @@ public class UsuarioService {
                     .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
 
         String correo = request.correo().trim();
-        if (!usuario.getCorreo().equalsIgnoreCase(correo) && usuarioRepository.existsByCorreo(correo)) {
+        if (!usuario.getCorreo().equalsIgnoreCase(correo) && usuarioRepository.existsByCorreoIgnoreCase(correo)) {
             throw new OperacionInvalidaException("El correo " + correo + " ya se encuentra registrado.");
         }
         clienteRepository.findByCorreoIgnoreCase(correo).ifPresent(cliente -> {

@@ -127,6 +127,7 @@ Migraciones recomendadas: Flyway (o Liquibase).
 - Mientras un cliente tenga un proyecto activo no comenzará el plazo de expiración. Después de finalizar el último proyecto, el acceso podrá mantenerse hasta 10 días.
 - La expiración cambia el `estado` de Usuario a `INACTIVO`; no elimina el registro. Si el cliente recibe un nuevo proyecto, su cuenta podrá reactivarse (`estado` vuelve a `ACTIVO`) sin perder su historial ni sus datos previos, generando una nueva contraseña temporal y marcando `requiere_cambio_contrasena` en verdadero.
 - Al crear cualquier cuenta con contraseña generada por el sistema (alta inicial o reactivación), `requiere_cambio_contrasena` se establecerá en verdadero. El sistema deberá exigir el cambio de contraseña antes de permitir el acceso al resto de las funcionalidades, y lo pondrá en falso una vez completado.
+- Al crear el primer proyecto para un cliente sin cuenta, el sistema genera una cuenta `CLIENTE` y envía una contraseña temporal. Si ya existe un usuario con el mismo correo y todavía no está asociado a un cliente o empleado, la creación del proyecto solicita confirmación antes de vincular esa cuenta. No se permite vincular cuentas que ya pertenezcan a otro perfil.
 - El historial del proyecto registrará los cambios de estado y progreso.
 
 ---

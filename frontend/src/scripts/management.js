@@ -168,6 +168,7 @@ async function initialize(root) {
           if (type === 'date' && !payload[key]) payload[key] = null;
         }
       }
+      if (view === 'projects' && !record) payload.confirmarVinculacionCuentaExistente = false;
       const submit = form.querySelector('[type="submit"]');
       const originalText = submit.innerHTML;
       submit.disabled = true;
@@ -178,9 +179,49 @@ async function initialize(root) {
       } catch (error) {
         submit.disabled = false;
         submit.innerHTML = originalText;
+        if (view === 'projects' && !record && error.code === 'CONFIRMACION_VINCULACION_REQUERIDA') {
+          showExistingAccountConfirmation(form, payload, submit, originalText);
+          return;
+        }
         notify(error.message || t.saveFailed, true);
       }
     });
+
+    function showExistingAccountConfirmation(form, payload, submit, originalText) {
+      if (form.querySelector('[data-account-link-confirmation]')) return;
+      const panel = document.createElement('section');
+      panel.className = 'panel';
+      panel.setAttribute('data-account-link-confirmation', '');
+      panel.setAttribute('role', 'alertdialog');
+      panel.setAttribute('aria-live', 'polite');
+      panel.innerHTML = `<p>${escapeHtml(t.existingClientAccount)}</p><div class="dialog-footer"><button type="button" class="secondary-button" data-cancel-account-link>${escapeHtml(t.cancelAndCorrectEmail)}</button><button type="button" class="primary-button" data-confirm-account-link>${escapeHtml(t.linkExistingAccount)}</button></div>`;
+      form.querySelector('.form-grid')?.after(panel);
+      submit.disabled = true;
+
+      panel.querySelector('[data-cancel-account-link]')?.addEventListener('click', () => {
+        panel.remove();
+        submit.disabled = false;
+        submit.innerHTML = originalText;
+        form.querySelector('select[name="idCliente"]')?.focus();
+      });
+      panel.querySelector('[data-confirm-account-link]')?.addEventListener('click', async (event) => {
+        const confirmButton = event.currentTarget;
+        payload.confirmarVinculacionCuentaExistente = true;
+        confirmButton.disabled = true;
+        confirmButton.innerHTML = `<span class="spinner" aria-hidden="true"></span> ${escapeHtml(t.linkExistingAccount)}`;
+        try {
+          await api.post(def.path, payload);
+          closeDialog();
+          notify(t.created);
+          await loadList();
+        } catch (retryError) {
+          panel.remove();
+          submit.disabled = false;
+          submit.innerHTML = originalText;
+          notify(retryError.message || t.saveFailed, true);
+        }
+      });
+    }
   }
 
   async function showAssignment(record) {

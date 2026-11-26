@@ -15,6 +15,7 @@ import org.springframework.security.authentication.DisabledException;
 
 import com.valoragroup.aplicacion.RecursoNoEncontradoException;
 import com.valoragroup.aplicacion.OperacionInvalidaException;
+import com.valoragroup.aplicacion.ConfirmacionVinculacionRequeridaException;
 import com.valoragroup.presentacion.dto.ErrorResponse;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -73,6 +74,12 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> manejarOperacionInvalida(OperacionInvalidaException ex, HttpServletRequest request) {
         ErrorResponse error = new ErrorResponse(ex.getMessage(), LocalDateTime.now(), request.getRequestURI(), 400);
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+    }
+
+    @ExceptionHandler(ConfirmacionVinculacionRequeridaException.class)
+    public ResponseEntity<ErrorResponse> manejarConfirmacionVinculacion(ConfirmacionVinculacionRequeridaException ex, HttpServletRequest request) {
+        ErrorResponse error = new ErrorResponse(ex.getMessage(), LocalDateTime.now(), request.getRequestURI(), 409, "CONFIRMACION_VINCULACION_REQUERIDA");
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
     }
 
     @ExceptionHandler (HttpMessageNotReadableException.class)

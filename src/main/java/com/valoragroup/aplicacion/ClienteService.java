@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -15,10 +16,7 @@ import com.valoragroup.infraestructura.persistencia.ClienteRepository;
 import com.valoragroup.infraestructura.persistencia.UsuarioRepository;
 import com.valoragroup.presentacion.dto.ClienteRequest;
 import com.valoragroup.presentacion.dto.ClienteResponse;
-import com.valoragroup.presentacion.dto.UsuarioRequest;
-import com.valoragroup.presentacion.dto.AsignarRolesRequest;
-import com.valoragroup.infraestructura.persistencia.RolRepository;
-import com.valoragroup.dominio.Rol;
+import com.valoragroup.infraestructura.persistencia.EmpleadoRepository;
 import com.valoragroup.infraestructura.email.EmailService;
 import com.valoragroup.infraestructura.seguridad.PasswordService;;
 
@@ -26,18 +24,18 @@ import com.valoragroup.infraestructura.seguridad.PasswordService;;
 public class ClienteService {
     private final ClienteRepository clienteRepository;
     private final UsuarioRepository usuarioRepository;
-    private final RolRepository rolRepository;
     private final UsuarioService usuarioService;
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
+    private final EmpleadoRepository empleadoRepository;
 
-    public ClienteService(ClienteRepository clienteRepository, UsuarioRepository usuarioRepository, RolRepository rolRepository, UsuarioService usuarioService, PasswordEncoder passwordEncoder, EmailService emailService) {
+    public ClienteService(ClienteRepository clienteRepository, UsuarioRepository usuarioRepository, UsuarioService usuarioService, PasswordEncoder passwordEncoder, EmailService emailService, EmpleadoRepository empleadoRepository) {
         this.clienteRepository = clienteRepository;
         this.usuarioRepository = usuarioRepository;
         this.usuarioService = usuarioService;
-        this.rolRepository = rolRepository;
         this.passwordEncoder = passwordEncoder;
         this.emailService = emailService;
+        this.empleadoRepository = empleadoRepository;
     }
 
     public ClienteResponse crear(ClienteRequest request){
@@ -85,15 +83,23 @@ public class ClienteService {
         return new ClienteResponse(cliente.getId(), cliente.getNombre(), cliente.getCorreo(), estadoUsuario, cliente.getTelefono(), cliente.getDireccion());
     }
 
-    public void garantizarCuentaActiva(Cliente cliente) {
+    @Transactional
+    public void garantizarCuentaActiva(Cliente cliente, boolean confirmarVinculacionCuentaExistente) {
         if (cliente.getUsuario() == null) {
-            UsuarioRequest usuarioRequest = new UsuarioRequest(cliente.getNombre(), cliente.getCorreo());
-            UUID idUsuario = usuarioService.crear(usuarioRequest).id();
-            Rol rolCliente = rolRepository.findByNombre("CLIENTE")
-                                .orElseThrow(() -> new RecursoNoEncontradoException("Rol 'CLIENTE' no encontrado."));
-            AsignarRolesRequest asignarRolesRequest = new AsignarRolesRequest(List.of(rolCliente.getId()));
-            usuarioService.asignarRoles(idUsuario, asignarRolesRequest);
-            cliente.setUsuario(usuarioRepository.getReferenceById(idUsuario));
+            var usuarioExistente = usuarioRepository.findByCorreoIgnoreCase(cliente.getCorreo().trim());
+            if (usuarioExistente.isPresent()) {
+                var usuario = usuarioExistente.get();
+                if (clienteRepository.existsByUsuarioId(usuario.getId()) || empleadoRepository.existsByUsuarioId(usuario.getId())) {
+                    throw new OperacionInvalidaException("El correo ya pertenece a una cuenta asociada. Corrija el correo del cliente antes de crear el proyecto.");
+                }
+                if (!confirmarVinculacionCuentaExistente) {
+                    throw new ConfirmacionVinculacionRequeridaException("Ya existe una cuenta con el correo de este cliente. Confirme si desea vincularla.");
+                }
+                cliente.setUsuario(usuario);
+                usuarioService.agregarRolSiFalta(usuario.getId(), "CLIENTE");
+            } else {
+                cliente.setUsuario(usuarioService.crearCuentaCliente(cliente));
+            }
             clienteRepository.save(cliente);
         }
 
@@ -115,6 +121,11 @@ public class ClienteService {
 
             emailService.enviarContrasena(cliente.getCorreo(), resultado.get(0));
         }
+    }
+
+    @Transactional
+    public void garantizarCuentaActiva(Cliente cliente) {
+        garantizarCuentaActiva(cliente, false);
     }
 
     public ClienteResponse actualizar(ClienteRequest request, UUID id) {

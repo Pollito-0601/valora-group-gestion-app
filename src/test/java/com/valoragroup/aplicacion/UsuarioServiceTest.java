@@ -17,6 +17,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.valoragroup.dominio.Cliente;
 import com.valoragroup.dominio.Usuario;
+import com.valoragroup.dominio.Rol;
+import com.valoragroup.dominio.UsuarioRol;
 import com.valoragroup.infraestructura.email.EmailService;
 import com.valoragroup.infraestructura.persistencia.ClienteRepository;
 import com.valoragroup.infraestructura.persistencia.RolRepository;
@@ -46,7 +48,7 @@ class UsuarioServiceTest {
     @Test
     @DisplayName("Debe lanzar OperacionInvalidaException al crear usuario con correo de cliente existente")
     void crearUsuarioConCorreoDeClienteExistente() {
-        when(usuarioRepository.existsByCorreo("cliente@empresa.com")).thenReturn(false);
+        when(usuarioRepository.existsByCorreoIgnoreCase("cliente@empresa.com")).thenReturn(false);
         when(clienteRepository.existsByCorreoIgnoreCase("cliente@empresa.com")).thenReturn(true);
 
         UsuarioRequest request = new UsuarioRequest("Nuevo Usuario", "cliente@empresa.com");
@@ -57,6 +59,40 @@ class UsuarioServiceTest {
     }
 
     @Test
+    @DisplayName("Debe crear cuenta cliente con rol CLIENTE aunque el correo ya figure en el perfil de cliente")
+    void crearCuentaClienteConCorreoDeCliente() {
+        Cliente cliente = new Cliente("Empresa", " cliente@empresa.com ");
+        Rol rolCliente = new Rol("CLIENTE");
+        when(usuarioRepository.findByCorreoIgnoreCase("cliente@empresa.com")).thenReturn(Optional.empty());
+        when(passwordEncoder.encode(any())).thenReturn("hash");
+        when(usuarioRepository.save(any(Usuario.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(rolRepository.findByNombre("CLIENTE")).thenReturn(Optional.of(rolCliente));
+
+        Usuario usuario = usuarioService.crearCuentaCliente(cliente);
+
+        assertEquals("cliente@empresa.com", usuario.getCorreo());
+        verify(usuarioRolRepository).save(any(UsuarioRol.class));
+        verify(emailService).enviarContrasena(eq("cliente@empresa.com"), any());
+    }
+
+    @Test
+    @DisplayName("Debe agregar CLIENTE sin borrar las asignaciones de rol existentes")
+    void agregarRolClienteSinReemplazarRoles() {
+        UUID id = UUID.randomUUID();
+        Usuario usuario = new Usuario("Usuario", "u@empresa.com", "hash");
+        Rol rolCliente = new Rol("CLIENTE");
+        Rol rolJefe = new Rol("JEFE");
+        when(usuarioRepository.findById(id)).thenReturn(Optional.of(usuario));
+        when(rolRepository.findByNombre("CLIENTE")).thenReturn(Optional.of(rolCliente));
+        when(usuarioRolRepository.findByUsuarioId(id)).thenReturn(java.util.List.of(new UsuarioRol(usuario, rolJefe)));
+
+        usuarioService.agregarRolSiFalta(id, "CLIENTE");
+
+        verify(usuarioRolRepository).save(any(UsuarioRol.class));
+        verify(usuarioRolRepository, never()).deleteByUsuarioId(id);
+    }
+
+    @Test
     @DisplayName("Debe lanzar OperacionInvalidaException al modificar usuario con correo de cliente ajeno")
     void modificarUsuarioConCorreoDeClienteAjeno() {
         UUID usuarioId = UUID.randomUUID();
@@ -64,7 +100,7 @@ class UsuarioServiceTest {
         Cliente clienteAjeno = new Cliente("Empresa SA", "cliente@empresa.com");
 
         when(usuarioRepository.findById(usuarioId)).thenReturn(Optional.of(usuario));
-        when(usuarioRepository.existsByCorreo("cliente@empresa.com")).thenReturn(false);
+        when(usuarioRepository.existsByCorreoIgnoreCase("cliente@empresa.com")).thenReturn(false);
         when(clienteRepository.findByCorreoIgnoreCase("cliente@empresa.com")).thenReturn(Optional.of(clienteAjeno));
 
         UsuarioRequest request = new UsuarioRequest("Usuario Original", "cliente@empresa.com");
