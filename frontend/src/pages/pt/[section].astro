@@ -3,7 +3,7 @@ import ManagementPage from '../../components/ManagementPage.astro';
 import { getDictionary } from '../../scripts/i18n.js';
 
 export function getStaticPaths() {
-  const views = { dashboard: 'dashboard', proyectos: 'projects', clientes: 'clients', empleados: 'employees', usuarios: 'users', roles: 'roles', permisos: 'permissions', 'mis-proyectos': 'portal' };
+  const views = { dashboard: 'dashboard', proyectos: 'projects', clientes: 'clients', empleados: 'employees', usuarios: 'users', roles: 'roles', 'mis-proyectos': 'portal' };
   return Object.entries(views).map(([section, view]) => ({ params: { section }, props: { view } }));
 }
 const { view } = Astro.props;

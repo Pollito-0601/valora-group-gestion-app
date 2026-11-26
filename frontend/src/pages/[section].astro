@@ -3,7 +3,7 @@ import ManagementPage from '../components/ManagementPage.astro';
 import { getDictionary, getLocale } from '../scripts/i18n.js';
 
 export function getStaticPaths() {
-  const viewByPath = { dashboard: 'dashboard', proyectos: 'projects', clientes: 'clients', empleados: 'employees', usuarios: 'users', roles: 'roles', permisos: 'permissions', 'mis-proyectos': 'portal' };
+  const viewByPath = { dashboard: 'dashboard', proyectos: 'projects', clientes: 'clients', empleados: 'employees', usuarios: 'users', roles: 'roles', 'mis-proyectos': 'portal' };
   return Object.entries(viewByPath).map(([section, view]) => ({ params: { section }, props: { view, locale: 'es' } }));
 }
 const { view, locale } = Astro.props;
