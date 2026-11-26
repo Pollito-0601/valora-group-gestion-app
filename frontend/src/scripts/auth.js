@@ -7,6 +7,7 @@ async function readResponse(response) {
   if (!response.ok) {
     const error = new Error(data?.mensaje || data?.message || response.statusText || 'Request failed');
     error.status = response.status;
+    error.code = data?.codigo || data?.code;
     throw error;
   }
   return data;
