@@ -188,6 +188,7 @@ classDiagram
         +UUID id
         +String nombre
         +String descripcion
+        +String direccion
         +EstadoProyecto estado
         +int porcentajeProgreso
         +LocalDate fechaInicio

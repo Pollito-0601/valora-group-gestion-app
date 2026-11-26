@@ -163,6 +163,7 @@ Entidad central de gestión de negocio que contiene los proyectos contratados po
 | `proyecto` | `id_empleado_responsable` | `CHAR` | 36 | Identificador del empleado de Valora Group designado como responsable principal o director del proyecto. | `NOT NULL`, `FOREIGN KEY` (`fk_proyecto_empleado`) | Clave foránea que referencia a `empleado(id_empleado)`. Relación N a 1 (Un empleado puede gestionar muchos proyectos). |
 | `proyecto` | `nombre` | `VARCHAR` | 200 | Título oficial o nombre identificativo del proyecto. | `NOT NULL` | Ninguna |
 | `proyecto` | `descripcion` | `TEXT` | Hasta 65,535 caracteres | Alcance extendido, especificaciones técnicas, requerimientos o resumen general del proyecto. | `NULL` (Opcional / Anulable) | Ninguna |
+| `proyecto` | `direccion` | `VARCHAR` | 255 | Dirección física o ubicación asociada a la ejecución del proyecto. | `NULL` (Opcional / Anulable) | Ninguna |
 | `proyecto` | `estado` | `VARCHAR` | 20 | Estado actual en el ciclo de vida del proyecto. Valores válidos controlados por la aplicación (`EstadoProyecto`): `PENDIENTE`, `EN_PROGRESO`, `FINALIZADO`, `CANCELADO`. | `NOT NULL` | Ninguna |
 | `proyecto` | `porcentaje_progreso` | `SMALLINT` | 2 bytes (entero corto) | Porcentaje actual de avance físico del proyecto. Debe mantenerse en el intervalo inclusivo de 0 a 100. | `NOT NULL`, `DEFAULT 0`, `CHECK` (`ck_proyecto_progreso`: `porcentaje_progreso BETWEEN 0 AND 100`) | Ninguna |
 | `proyecto` | `fecha_inicio` | `DATE` | N/A (3 bytes) | Fecha formal de inicio programado o efectivo del proyecto. | `NOT NULL` | Ninguna |

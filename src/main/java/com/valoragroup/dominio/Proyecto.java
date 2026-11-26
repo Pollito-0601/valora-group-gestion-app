@@ -39,6 +39,9 @@ public class Proyecto {
     @Column (name = "descripcion")
     private String descripcion;
 
+    @Column (name = "direccion", length = 255)
+    private String direccion;
+
     @Enumerated (EnumType.STRING)
     @Column (name = "estado", length = 20, nullable = false)
     private EstadoProyecto estado;
@@ -109,6 +112,14 @@ public class Proyecto {
 
     public void setDescripcion(String descripcion) {
         this.descripcion = descripcion;
+    }
+
+    public String getDireccion() {
+        return direccion;
+    }
+
+    public void setDireccion(String direccion) {
+        this.direccion = direccion;
     }
 
     public EstadoProyecto getEstado() {
