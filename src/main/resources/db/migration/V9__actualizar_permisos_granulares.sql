@@ -34,9 +34,27 @@ INSERT INTO permiso (id_permiso, nombre, descripcion, modulo, estado) VALUES
 (UUID(), 'PERMISOS_VER', 'Permiso para listar permisos.', 'PERMISOS', 'ACTIVO'),
 (UUID(), 'PERMISOS_VER_DETALLE', 'Permiso para ver el detalle de un permiso.', 'PERMISOS', 'ACTIVO');
 
-UPDATE permiso
-SET estado = 'INACTIVO'
-WHERE nombre IN ('USUARIOS_ADMIN', 'ROLES_ADMIN', 'CLIENTES_ADMIN', 'EMPLEADOS_ADMIN');
+START TRANSACTION;
+
+DELETE rp
+FROM rol_permiso AS rp
+JOIN permiso AS p ON p.id_permiso = rp.id_permiso
+WHERE p.nombre IN (
+    'USUARIOS_ADMIN',
+    'ROLES_ADMIN',
+    'CLIENTES_ADMIN',
+    'EMPLEADOS_ADMIN'
+);
+
+DELETE FROM permiso
+WHERE nombre IN (
+    'USUARIOS_ADMIN',
+    'ROLES_ADMIN',
+    'CLIENTES_ADMIN',
+    'EMPLEADOS_ADMIN'
+);
+
+COMMIT;
 
 INSERT IGNORE INTO rol_permiso (id_rol, id_permiso)
 SELECT r.id_rol, p.id_permiso
