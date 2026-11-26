@@ -30,31 +30,31 @@ public class ClienteController {
     }
 
     @PostMapping ()
-    @PreAuthorize ("hasRole('JEFE')")
+    @PreAuthorize ("hasAuthority('CLIENTES_CREAR')")
     public ClienteResponse crear(@RequestBody @Valid ClienteRequest request){
         return clienteService.crear(request);
     }
 
     @GetMapping ()
-    @PreAuthorize ("hasAnyRole('JEFE', 'EMPLEADO')")
+    @PreAuthorize ("hasAuthority('CLIENTES_VER')")
     public List<ClienteResponse> listarTodos(){
         return clienteService.listarTodos();
     }
 
     @GetMapping ("/{id}")
-    @PreAuthorize ("hasAnyRole('JEFE', 'EMPLEADO')")
+    @PreAuthorize ("hasAuthority('CLIENTES_VER_DETALLE')")
     public ClienteResponse buscarPorId(@PathVariable UUID id){
         return clienteService.buscarPorId(id);
     }
 
     @PatchMapping ("/{id}/desactivar")
-    @PreAuthorize ("hasRole('JEFE')")
+    @PreAuthorize ("hasAuthority('CLIENTES_DESACTIVAR')")
     public ClienteResponse desactivar(@PathVariable UUID id){
         return clienteService.desactivar(id);
     }
 
     @PutMapping ("/{id}")
-    @PreAuthorize ("hasAnyRole('JEFE', 'EMPLEADO')")
+    @PreAuthorize ("hasAuthority('CLIENTES_EDITAR')")
     public ClienteResponse actualizar(@PathVariable UUID id, @RequestBody @Valid ClienteRequest request){
         return clienteService.actualizar(request, id);
     }

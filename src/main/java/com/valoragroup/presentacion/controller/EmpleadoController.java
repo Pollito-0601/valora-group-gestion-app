@@ -29,31 +29,31 @@ public class EmpleadoController {
     }
 
     @PostMapping ()
-    @PreAuthorize ("hasRole('JEFE')")
+    @PreAuthorize ("hasAuthority('EMPLEADOS_CREAR')")
     public EmpleadoResponse crear(@RequestBody @Valid EmpleadoRequest request){
         return empleadoService.crear(request);
     }
 
     @GetMapping ()
-    @PreAuthorize("hasRole('JEFE')")
+    @PreAuthorize("hasAuthority('EMPLEADOS_VER')")
     public List<EmpleadoResponse> listarTodos(){
         return empleadoService.listarTodos();
     }
 
     @GetMapping ("/{id}")
-    @PreAuthorize("hasRole('JEFE')")
+    @PreAuthorize("hasAuthority('EMPLEADOS_VER_DETALLE')")
     public EmpleadoResponse buscarPorId(@PathVariable UUID id){
         return empleadoService.buscarPorId(id);
     }
 
     @PatchMapping ("/{id}/desactivar")
-    @PreAuthorize("hasRole('JEFE')")
+    @PreAuthorize("hasAuthority('EMPLEADOS_DESACTIVAR')")
     public EmpleadoResponse desactivar(@PathVariable UUID id){
         return empleadoService.desactivar(id);
     }
 
     @PutMapping ("/{id}")
-    @PreAuthorize ("hasRole('JEFE')")
+    @PreAuthorize ("hasAuthority('EMPLEADOS_EDITAR')")
     public EmpleadoResponse actualizar(@PathVariable UUID id, @RequestBody @Valid EmpleadoRequest request){
         return empleadoService.actualizar(request, id);
     }
