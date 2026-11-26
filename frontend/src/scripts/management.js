@@ -2,13 +2,12 @@ import { api, auth } from './auth.js';
 
 const definitions = {
   projects: { path: '/proyectos', roles: ['JEFE', 'EMPLEADO'], addRole: ['JEFE', 'EMPLEADO'], columns: [['nombre','name'],['nombreCliente','customer'],['nombreEmpleadoResponsable','responsible'],['estado','status'],['porcentajeProgreso','progress'],['fechaFinEstimada','endDate']], fields: [
-    ['nombre','name','text',true], ['descripcion','description','textarea'], ['idCliente','customer','clients',true], ['idEmpleadoResponsable','responsible','employees',true], ['fechaInicio','startDate','date',true], ['fechaFinEstimada','endDate','date'], ['fechaFinReal','actualEndDate','date'],
+    ['nombre','name','text',true], ['descripcion','description','textarea'], ['direccion','address','text'], ['idCliente','customer','clients',true], ['idEmpleadoResponsable','responsible','employees',true], ['fechaInicio','startDate','date',true], ['fechaFinEstimada','endDate','date'], ['fechaFinReal','actualEndDate','date'],
   ] },
   clients: { path: '/clientes', roles: ['JEFE','EMPLEADO'], addRole: ['JEFE'], columns: [['nombre','name'],['correo','email'],['telefono','phone'],['estadoCuenta','status']], fields: [['nombre','name','text',true],['correo','email','email',true],['telefono','phone','tel'],['direccion','address','text']] },
   employees: { path: '/empleados', roles: ['JEFE'], addRole: ['JEFE'], columns: [['nombre','name'],['correo','email'],['puesto','position'],['telefono','phone'],['estadoUsuario','status']], fields: [['idUsuario','employeeUser','users',true],['puesto','position','text',true],['telefono','phone','tel'],['fechaContratacion','hireDate','date',true]] },
   users: { path: '/usuarios', roles: ['JEFE'], addRole: ['JEFE'], columns: [['nombre','name'],['correo','email'],['estado','status'],['requiereCambioContrasena','status']], fields: [['nombre','name','text',true],['correo','email','email',true]] },
   roles: { path: '/roles', roles: ['JEFE'], addRole: ['JEFE'], columns: [['nombre','name'],['descripcion','roleDescription'],['estado','status']], fields: [['nombre','name','text',true],['descripcion','roleDescription','textarea']] },
-  permissions: { path: '/permisos', roles: ['JEFE'], addRole: ['JEFE'], columns: [['nombre','name'],['modulo','module'],['descripcion','description'],['estado','status']], fields: [['nombre','name','text',true],['modulo','module','text',true],['descripcion','description','textarea']] },
 };
 
 const escapeHtml = (value = '') => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[char]);
@@ -123,7 +122,7 @@ async function initialize(root) {
   }
 
   async function showForm(record = null) {
-    const titleMap = { projects: record ? t.editProject : t.addProject, clients: record ? t.editClient : t.addClient, employees: record ? t.editEmployee : t.addEmployee, users: record ? t.editUser : t.addUser, roles: record ? t.editRole : t.addRole, permissions: record ? t.editPermission : t.addPermission };
+    const titleMap = { projects: record ? t.editProject : t.addProject, clients: record ? t.editClient : t.addClient, employees: record ? t.editEmployee : t.addEmployee, users: record ? t.editUser : t.addUser, roles: record ? t.editRole : t.addRole };
     const title = titleMap[view] || t.add;
 
     if (['projects', 'employees'].includes(view)) {
@@ -189,11 +188,38 @@ async function initialize(root) {
     const resource = isUser ? 'roles' : 'permisos';
     const label = isUser ? t.rolesLabel : t.permissionsLabel;
     const title = isUser ? t.assignRoles : t.assignPermissions;
-    const hint = isUser ? t.chooseRoles : t.choosePermissions;
+    const hint = isUser ? (t.chooseSingleRole || t.chooseRoles) : t.choosePermissions;
     let choices;
     try { choices = await api.get(`/${resource}`); } catch (error) { fail(error); return; }
-    const content = choices.filter((item) => item.estado === 'ACTIVO').map((item) => `<label><input type="checkbox" name="ids" value="${escapeHtml(item.id)}"> <span>${escapeHtml(item.nombre)} <small>· ${escapeHtml(item.descripcion || item.modulo || '')}</small></span></label>`).join('');
-    openDialog(title, `<form data-assign-form><div class="form-field"><label>${escapeHtml(label)}</label><p>${escapeHtml(hint)}</p><p class="cell-sub">${escapeHtml(t.assignmentReplace)}</p><div class="checkbox-list">${content || `<span class="cell-sub">${escapeHtml(t.empty)}</span>`}</div></div><div class="dialog-footer"><button type="button" class="secondary-button" data-dialog-cancel>${escapeHtml(t.cancel)}</button><button type="submit" class="primary-button">${escapeHtml(title)}</button></div></form>`, record.nombre);
+    const activeChoices = choices.filter((item) => item.estado === 'ACTIVO');
+
+    const listMarkup = isUser
+      ? `<div class="role-choice-wrap"><table class="role-choice-table"><thead><tr><th></th><th>${escapeHtml(t.name)}</th><th>${escapeHtml(t.description)}</th></tr></thead><tbody>${activeChoices.map((item) => `<tr><td><input type="checkbox" name="ids" value="${escapeHtml(item.id)}"></td><td class="role-choice-name">${escapeHtml(item.nombre)}</td><td class="role-choice-desc">${escapeHtml(item.descripcion || t.noDescription)}</td></tr>`).join('')}</tbody></table></div>`
+      : `<div class="checkbox-list">${activeChoices.map((item) => `<label><input type="checkbox" name="ids" value="${escapeHtml(item.id)}"> <span>${escapeHtml(item.nombre)} <small>· ${escapeHtml(item.descripcion || item.modulo || '')}</small></span></label>`).join('')}</div>`;
+
+    openDialog(title, `<form data-assign-form><div class="form-field"><label>${escapeHtml(label)}</label><p>${escapeHtml(hint)}</p><p class="cell-sub">${escapeHtml(isUser ? (t.roleSingleHint || t.assignmentReplace) : t.assignmentReplace)}</p>${activeChoices.length ? listMarkup : `<span class="cell-sub">${escapeHtml(t.empty)}</span>`}</div><div class="dialog-footer"><button type="button" class="secondary-button" data-dialog-cancel>${escapeHtml(t.cancel)}</button><button type="submit" class="primary-button">${escapeHtml(title)}</button></div></form>`, record.nombre);
+
+    if (isUser) {
+      const formEl = backdrop.querySelector('[data-assign-form]');
+      const checkboxes = [...formEl.querySelectorAll('input[type="checkbox"][name="ids"]')];
+      checkboxes.forEach((cb) => {
+        cb.addEventListener('change', () => {
+          if (cb.checked) {
+            checkboxes.forEach((other) => { if (other !== cb) other.checked = false; });
+          }
+        });
+      });
+      formEl.querySelectorAll('.role-choice-table tbody tr').forEach((tr) => {
+        tr.addEventListener('click', (event) => {
+          if (event.target.tagName === 'INPUT') return;
+          const cb = tr.querySelector('input[type="checkbox"]');
+          if (!cb) return;
+          cb.checked = !cb.checked;
+          cb.dispatchEvent(new Event('change'));
+        });
+      });
+    }
+
     backdrop.querySelector('[data-dialog-cancel]')?.addEventListener('click', closeDialog);
     backdrop.querySelector('[data-assign-form]')?.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -204,7 +230,7 @@ async function initialize(root) {
       submit.disabled = true;
       submit.innerHTML = `<span class="spinner" aria-hidden="true"></span> ${escapeHtml(title)}`;
       try {
-        await api.post(`${def.path}/${record.id}/${isUser ? 'roles' : 'permisos'}`, { [isUser ? 'rolesIds' : 'permisosIds']: ids });
+        await api.post(`${def.path}/${record.id}/${isUser ? 'roles' : 'permisos'}`, { [isUser ? 'rolesIds' : 'permisosIds']: isUser ? [ids[0]] : ids });
         closeDialog();
         notify(t.updated);
       } catch (error) {
@@ -244,7 +270,7 @@ async function initialize(root) {
       const [detail, history] = await Promise.all([api.get(`${def.path}/${project.id}`), api.get(`${def.path}/${project.id}/historial`)]);
       const events = history.map((event) => `<div class="timeline-item">${escapeHtml(statusLabel(event.estado, t))} · ${Number(event.porcentajeProgreso)}%${event.comentario ? `<div>${escapeHtml(event.comentario)}</div>` : ''}<span class="timeline-date">${escapeHtml(event.nombreResponsableCambio || '')} · ${dateLabel(event.fechaCambio, locale)}</span></div>`).join('');
       root.querySelector('[data-project-detail-panel]').hidden = false;
-      openDialog(t.projectDetails, `<div class="project-detail"><section class="panel detail-body"><div class="status-badge">${escapeHtml(statusLabel(detail.estado, t))}</div><h2>${escapeHtml(detail.nombre)}</h2><p>${escapeHtml(detail.descripcion || t.noDescription)}</p><div class="progress-cell"><div class="progress-label"><span>${escapeHtml(t.progress)}</span><span>${Number(detail.porcentajeProgreso)}%</span></div><div class="progress-track"><div class="progress-fill" style="width:${Math.min(100, Math.max(0, Number(detail.porcentajeProgreso)))}%"></div></div></div></section><section class="panel"><header class="panel-header"><h2>${escapeHtml(t.history)}</h2></header><div class="timeline">${events || `<div class="empty-state">${escapeHtml(t.noHistory)}</div>`}</div></section></div>`, detail.nombre);
+      openDialog(t.projectDetails, `<div class="project-detail"><section class="panel detail-body"><div class="status-badge">${escapeHtml(statusLabel(detail.estado, t))}</div><h2>${escapeHtml(detail.nombre)}</h2><p>${escapeHtml(detail.descripcion || t.noDescription)}</p>${detail.direccion ? `<p><strong>${escapeHtml(t.address)}:</strong> ${escapeHtml(detail.direccion)}</p>` : ''}<div class="progress-cell"><div class="progress-label"><span>${escapeHtml(t.progress)}</span><span>${Number(detail.porcentajeProgreso)}%</span></div><div class="progress-track"><div class="progress-fill" style="width:${Math.min(100, Math.max(0, Number(detail.porcentajeProgreso)))}%"></div></div></div></section><section class="panel"><header class="panel-header"><h2>${escapeHtml(t.history)}</h2></header><div class="timeline">${events || `<div class="empty-state">${escapeHtml(t.noHistory)}</div>`}</div></section></div>`, detail.nombre);
     } catch (error) { fail(error); closeDialog(); }
   }
 }
@@ -302,7 +328,7 @@ async function renderPortal(root, t, locale, fail, openDialog) {
       openDialog(t.projectDetails, `<div class="spinner-standalone"><div class="spinner-circle"></div><span>${escapeHtml(t.loading)}</span></div>`);
       try {
         const project = await api.get(`/proyectos/mis-proyectos/${button.dataset.clientProject}`);
-        openDialog(t.projectDetails, `<div class="detail-body"><div class="status-badge">${escapeHtml(statusLabel(project.estado,t))}</div><h2>${escapeHtml(project.nombre)}</h2><p>${escapeHtml(project.descripcion || t.noDescription)}</p><div class="progress-cell"><div class="progress-label"><span>${escapeHtml(t.progress)}</span><span>${Number(project.porcentajeProgreso)}%</span></div><div class="progress-track"><div class="progress-fill" style="width:${Math.min(100,Math.max(0,Number(project.porcentajeProgreso)))}%"></div></div></div></div>`, project.nombre);
+        openDialog(t.projectDetails, `<div class="detail-body"><div class="status-badge">${escapeHtml(statusLabel(project.estado,t))}</div><h2>${escapeHtml(project.nombre)}</h2><p>${escapeHtml(project.descripcion || t.noDescription)}</p>${project.direccion ? `<p><strong>${escapeHtml(t.address)}:</strong> ${escapeHtml(project.direccion)}</p>` : ''}<div class="progress-cell"><div class="progress-label"><span>${escapeHtml(t.progress)}</span><span>${Number(project.porcentajeProgreso)}%</span></div><div class="progress-track"><div class="progress-fill" style="width:${Math.min(100,Math.max(0,Number(project.porcentajeProgreso)))}%"></div></div></div></div>`, project.nombre);
       } catch (error) { fail(error); closeDialog(); }
     }));
   } catch (error) { fail(error); }
