@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.valoragroup.infraestructura.persistencia.ClienteRepository;
 import com.valoragroup.infraestructura.persistencia.UsuarioRepository;
 import com.valoragroup.presentacion.dto.UsuarioRequest;
 import com.valoragroup.presentacion.dto.UsuarioResponse;
@@ -27,20 +28,26 @@ public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
     private final UsuarioRolRepository usuarioRolRepository;
     private final RolRepository rolRepository;
+    private final ClienteRepository clienteRepository;
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
 
-    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder, UsuarioRolRepository usuarioRolRepository, RolRepository rolRepository, EmailService emailService) {
+    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder, UsuarioRolRepository usuarioRolRepository, RolRepository rolRepository, ClienteRepository clienteRepository, EmailService emailService) {
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
         this.usuarioRolRepository = usuarioRolRepository;
         this.rolRepository = rolRepository;
+        this.clienteRepository = clienteRepository;
         this.emailService = emailService;
     }
 
     public UsuarioResponse crear(UsuarioRequest request) {
-        if (usuarioRepository.existsByCorreo(request.correo())) {
-            throw new OperacionInvalidaException("El correo " + request.correo() + " ya se encuentra registrado.");
+        String correo = request.correo().trim();
+        if (usuarioRepository.existsByCorreo(correo)) {
+            throw new OperacionInvalidaException("El correo " + correo + " ya se encuentra registrado.");
+        }
+        if (clienteRepository.existsByCorreoIgnoreCase(correo)) {
+            throw new OperacionInvalidaException("Ya existe un cliente registrado con el correo " + correo + ".");
         }
 
         List<String> contrasenaHashAleatoria = generarContrasenaAleatoria();
@@ -93,12 +100,18 @@ public class UsuarioService {
         Usuario usuario = usuarioRepository.findById(id)
                     .orElseThrow(() -> new RecursoNoEncontradoException("Usuario no encontrado"));
 
-        if (!usuario.getCorreo().equalsIgnoreCase(request.correo()) && usuarioRepository.existsByCorreo(request.correo())) {
-            throw new OperacionInvalidaException("El correo " + request.correo() + " ya se encuentra registrado.");
+        String correo = request.correo().trim();
+        if (!usuario.getCorreo().equalsIgnoreCase(correo) && usuarioRepository.existsByCorreo(correo)) {
+            throw new OperacionInvalidaException("El correo " + correo + " ya se encuentra registrado.");
         }
+        clienteRepository.findByCorreoIgnoreCase(correo).ifPresent(cliente -> {
+            if (cliente.getUsuario() == null || !cliente.getUsuario().getId().equals(id)) {
+                throw new OperacionInvalidaException("Ya existe un cliente registrado con el correo " + correo + ".");
+            }
+        });
 
         usuario.setNombre(request.nombre());
-        usuario.setCorreo(request.correo());
+        usuario.setCorreo(correo);
 
         Usuario actualizado = usuarioRepository.save(usuario);
 

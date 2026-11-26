@@ -10,4 +10,6 @@ import com.valoragroup.dominio.Cliente;
 public interface ClienteRepository extends JpaRepository<Cliente, UUID> {
     boolean existsByUsuarioId(UUID usuarioId);
     Optional<Cliente> findByUsuarioId(UUID usuarioId);
+    boolean existsByCorreoIgnoreCase(String correo);
+    Optional<Cliente> findByCorreoIgnoreCase(String correo);
 }
