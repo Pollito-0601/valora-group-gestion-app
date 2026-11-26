@@ -58,7 +58,7 @@ public class ProyectoService {
         }
 
         Cliente cliente = clienteRepository.getReferenceById(request.idCliente());
-        clienteService.garantizarCuentaActiva(cliente); 
+        clienteService.garantizarCuentaActiva(cliente, request.confirmarVinculacionCuentaExistente());
         Empleado empleadoResponsable = empleadoRepository.getReferenceById(request.idEmpleadoResponsable());
 
         Proyecto proyecto = new Proyecto(cliente, empleadoResponsable, request.nombre(), request.fechaInicio());
