@@ -15,13 +15,24 @@ const languageNames = { es: 'ES', en: 'EN', pt: 'PT' };
     <section class="auth-panel">
       <div class="auth-form-wrap">
         <div class="page-kicker">{t.secureAccess}</div>
-        <h2>{t.login}</h2>
-        <p class="auth-subtitle">{t.mainDescription}</p>
+        <h2 id="auth-panel-title">{t.login}</h2>
+        <p class="auth-subtitle" id="auth-panel-subtitle">{t.mainDescription}</p>
         <div id="error-message" class="auth-alert" role="alert" hidden></div>
+        <div id="success-message" class="auth-alert success" role="status" hidden></div>
         <form id="login-form" data-err401={t.InvalidCredentialsError} data-err403={t.AccountDisabledError} data-err-profile={t.profileError} data-err-generic={t.unexpectedError}>
           <div class="auth-field"><label for="correo">{t.email}</label><input type="email" id="correo" name="correo" placeholder="nombre@empresa.com" required autocomplete="username" /></div>
           <div class="auth-field"><label for="contrasena">{t.password}</label><div class="password-wrap"><input type="password" id="contrasena" name="contrasena" required autocomplete="current-password" /><button class="password-toggle" type="button" id="mostrar-contrasena" data-show-label={t.showPassword} data-hide-label={t.hidePassword} aria-label={t.showPassword} aria-pressed="false"><EyeClosed class="eyeclosed-icon" size={17} /><Eye class="eye-icon" size={17} hidden /></button></div></div>
           <button class="primary-button auth-submit" type="submit" id="submit-button">{t.loginButton}<ArrowRight size={16} /></button>
+          <div class="auth-forgot-wrap">
+            <button type="button" class="auth-link-button" id="forgot-password-trigger">{t.forgotPassword}</button>
+          </div>
+        </form>
+        <form id="forgot-form" hidden data-title-login={t.login} data-subtitle-login={t.mainDescription} data-title-forgot={t.forgotPasswordTitle} data-subtitle-forgot={t.forgotPasswordDescription} data-success-msg={t.forgotPasswordSuccess} data-err-generic={t.unexpectedError}>
+          <div class="auth-field"><label for="forgot-correo">{t.email}</label><input type="email" id="forgot-correo" name="correo" placeholder="nombre@empresa.com" required autocomplete="email" /></div>
+          <button class="primary-button auth-submit" type="submit" id="forgot-submit-button">{t.forgotPasswordButton}<ArrowRight size={16} /></button>
+          <div class="auth-forgot-wrap">
+            <button type="button" class="auth-link-button" id="back-to-login-trigger">{t.backToLogin}</button>
+          </div>
         </form>
         <nav class="auth-language" aria-label={t.language}>{Object.entries(languageNames).map(([code,label]) => <a href={getLocalizedPath(code, Astro.url.pathname)} aria-current={code === locale ? 'true' : undefined}>{label}</a>)}</nav>
       </div>
@@ -31,12 +42,53 @@ const languageNames = { es: 'ES', en: 'EN', pt: 'PT' };
 <script>
   import { auth } from '../../scripts/auth.js';
   const form = document.getElementById('login-form');
+  const forgotForm = document.getElementById('forgot-form');
+  const panelTitle = document.getElementById('auth-panel-title');
+  const panelSubtitle = document.getElementById('auth-panel-subtitle');
   const errorBanner = document.getElementById('error-message');
+  const successBanner = document.getElementById('success-message');
   const submitButton = document.getElementById('submit-button');
+  const forgotSubmitButton = document.getElementById('forgot-submit-button');
   const password = document.getElementById('contrasena');
   const showPassword = document.getElementById('mostrar-contrasena');
   const locale = document.documentElement.lang || 'es';
   const localPath = (path) => locale === 'es' ? path : `/${locale}${path}`;
+
+  const toggleForgotMode = (showForgot) => {
+    if (!form || !forgotForm) return;
+    form.hidden = showForgot;
+    forgotForm.hidden = !showForgot;
+    errorBanner.hidden = true;
+    if (successBanner) successBanner.hidden = true;
+    if (panelTitle) panelTitle.textContent = showForgot ? forgotForm.dataset.titleForgot : forgotForm.dataset.titleLogin;
+    if (panelSubtitle) panelSubtitle.textContent = showForgot ? forgotForm.dataset.subtitleForgot : forgotForm.dataset.subtitleLogin;
+  };
+  document.getElementById('forgot-password-trigger')?.addEventListener('click', () => toggleForgotMode(true));
+  document.getElementById('back-to-login-trigger')?.addEventListener('click', () => toggleForgotMode(false));
+
+  forgotForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    errorBanner.hidden = true;
+    if (successBanner) successBanner.hidden = true;
+    forgotSubmitButton.disabled = true;
+    const originalContent = forgotSubmitButton.innerHTML;
+    forgotSubmitButton.innerHTML = `<span class="spinner" aria-hidden="true"></span>`;
+    try {
+      const correo = document.getElementById('forgot-correo').value.trim();
+      await auth.restablecerContrasena(correo);
+      if (successBanner) {
+        successBanner.textContent = forgotForm.dataset.successMsg;
+        successBanner.hidden = false;
+      }
+      forgotForm.reset();
+    } catch (error) {
+      errorBanner.textContent = error.message || forgotForm.dataset.errGeneric;
+      errorBanner.hidden = false;
+    } finally {
+      forgotSubmitButton.disabled = false;
+      forgotSubmitButton.innerHTML = originalContent;
+    }
+  });
   showPassword?.addEventListener('click', () => {
     const visible = password.type === 'password';
     password.type = visible ? 'text' : 'password';
