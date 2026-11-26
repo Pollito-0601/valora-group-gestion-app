@@ -31,37 +31,37 @@ public class UsuarioController {
     }
 
     @PostMapping 
-    @PreAuthorize("hasRole('JEFE')")
+    @PreAuthorize("hasAuthority('USUARIOS_CREAR')")
     public UsuarioResponse crear(@RequestBody @Valid UsuarioRequest request){
         return usuarioService.crear(request);
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('JEFE')")
+    @PreAuthorize("hasAuthority('USUARIOS_VER')")
     public List<UsuarioResponse> listarTodos(){
         return usuarioService.listarTodos();
     }
 
     @GetMapping ("/{id}")
-    @PreAuthorize("hasRole('JEFE')")
+    @PreAuthorize("hasAuthority('USUARIOS_VER_DETALLE')")
     public UsuarioResponse buscarPorId(@PathVariable UUID id){
         return usuarioService.buscarPorId(id);
     }
 
     @PatchMapping ("/{id}/desactivar")
-    @PreAuthorize("hasRole('JEFE')")
+    @PreAuthorize("hasAuthority('USUARIOS_DESACTIVAR')")
     public UsuarioResponse desactivar(@PathVariable UUID id){
         return usuarioService.desactivar(id);
     }
 
     @PutMapping ("/{id}")
-    @PreAuthorize("hasRole('JEFE')")
+    @PreAuthorize("hasAuthority('USUARIOS_EDITAR')")
     public UsuarioResponse modificar(@PathVariable UUID id, @RequestBody @Valid UsuarioRequest request){
         return usuarioService.modificar(id, request);
     }
 
     @PostMapping("/{id}/roles")
-    @PreAuthorize("hasRole('JEFE')")
+    @PreAuthorize("hasAuthority('USUARIOS_ASIGNAR_ROLES')")
     public ResponseEntity<Void> asignarRoles(@PathVariable UUID id, @RequestBody @Valid AsignarRolesRequest request){
         usuarioService.asignarRoles(id, request);
         return ResponseEntity.noContent().build();

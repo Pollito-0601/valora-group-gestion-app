@@ -32,49 +32,49 @@ public class ProyectoController {
     }
 
     @PostMapping ()
-    @PreAuthorize ("hasAnyRole('JEFE', 'EMPLEADO')")
+    @PreAuthorize ("hasAuthority('PROYECTOS_CREAR')")
     public ProyectoResponse crear(@RequestBody @Valid ProyectoRequest request){
         return proyectoService.crear(request);
     }
 
     @GetMapping ()
-    @PreAuthorize ("hasAnyRole('JEFE', 'EMPLEADO')")
+    @PreAuthorize ("hasAuthority('PROYECTOS_VER')")
     public List<ProyectoResponse> listarTodos(){
         return proyectoService.listarTodos();
     }
 
     @GetMapping ("/{id}")
-    @PreAuthorize ("hasAnyRole('JEFE', 'EMPLEADO')")
+    @PreAuthorize ("hasAuthority('PROYECTOS_VER_DETALLE')")
     public ProyectoResponse buscarPorId(@PathVariable UUID id){
         return proyectoService.buscarPorId(id);
     }
 
     @PatchMapping ("/{id}/avance")
-    @PreAuthorize ("hasAnyRole('JEFE', 'EMPLEADO')")
+    @PreAuthorize ("hasAuthority('PROYECTOS_ACTUALIZAR_AVANCE')")
     public ProyectoResponse actualizarAvance(@PathVariable UUID id, @RequestBody @Valid ActualizarAvanceRequest request){
         return proyectoService.actualizarAvance(id, request);
     }
 
     @GetMapping("/{id}/historial")
-    @PreAuthorize("hasAnyRole('JEFE', 'EMPLEADO')")
+    @PreAuthorize("hasAuthority('PROYECTOS_VER_HISTORIAL')")
     public List<HistorialResponse> listarHistorial(@PathVariable UUID id) {
         return proyectoService.listarHistorial(id);
     }
 
     @GetMapping ("/mis-proyectos")
-    @PreAuthorize ("hasRole('CLIENTE')")
+    @PreAuthorize ("hasAuthority('PROYECTOS_VER_MIS_PROYECTOS')")
     public List<ProyectoClienteResponse> listarMisProyectos() {
         return proyectoService.listarMisProyectos();
     }
 
     @GetMapping ("/mis-proyectos/{id}")
-    @PreAuthorize ("hasRole('CLIENTE') and @proyectoService.esClienteDelProyecto(#id, authentication.principal.usuario.id)")
+    @PreAuthorize ("hasAuthority('PROYECTOS_VER_MI_PROYECTO_DETALLE') and @proyectoService.esClienteDelProyecto(#id, authentication.principal.usuario.id)")
     public ProyectoClienteResponse buscarMiProyectoPorId(@PathVariable UUID id) {
         return proyectoService.buscarMiProyectoPorId(id);
     };
 
     @PutMapping ("/{id}")
-    @PreAuthorize ("hasAnyRole('JEFE', 'EMPLEADO')")
+    @PreAuthorize ("hasAuthority('PROYECTOS_EDITAR')")
     public ProyectoResponse actualizar(@PathVariable UUID id, @RequestBody @Valid ProyectoRequest request) {
         return proyectoService.actualizar(request, id);
     }

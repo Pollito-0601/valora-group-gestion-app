@@ -31,38 +31,38 @@ public class RolController {
     }
 
     @PostMapping ()
-    @PreAuthorize ("hasRole('JEFE')")
+    @PreAuthorize ("hasAuthority('ROLES_CREAR')")
     public RolResponse crear(@RequestBody @Valid RolRequest request){
         return rolService.crear(request);
     }
 
     @GetMapping ()
-    @PreAuthorize("hasRole('JEFE')")
+    @PreAuthorize("hasAuthority('ROLES_VER')")
     public List<RolResponse> listarTodos(){
         return rolService.listarTodos();
     }
 
     @GetMapping ("/{id}")
-    @PreAuthorize("hasRole('JEFE')")
+    @PreAuthorize("hasAuthority('ROLES_VER_DETALLE')")
     public RolResponse buscarPorId(@PathVariable UUID id){
         return rolService.buscarPorId(id);
     }
 
     @PatchMapping ("/{id}")
-    @PreAuthorize("hasRole('JEFE')")
+    @PreAuthorize("hasAuthority('ROLES_DESACTIVAR')")
     public RolResponse desactivar(@PathVariable UUID id){
         return rolService.desactivar(id);
     }
 
     @PostMapping("/{id}/permisos")
-    @PreAuthorize("hasRole('JEFE')")
+    @PreAuthorize("hasAuthority('ROLES_ASIGNAR_PERMISOS')")
     public ResponseEntity<Void> asignarPermisos(@PathVariable UUID id, @RequestBody @Valid AsignarPermisosRequest request){
         rolService.asignarPermisos(id, request);
         return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('JEFE')")
+    @PreAuthorize("hasAuthority('ROLES_EDITAR')")
     public RolResponse actualizar(@PathVariable UUID id, @RequestBody @Valid RolRequest request){
         return rolService.actualizar(request, id);
     }
