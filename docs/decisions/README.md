@@ -20,6 +20,7 @@ ADR-003-identificadores-estados-hash.md
 ADR-004-servicio-correo-credenciales.md
 ADR-005-estrategia-logout-blacklist-memoria.md
 ADR-006-direccion-en-proyecto.md
+ADR-007-almacenamiento-de-sesion-por-pestana.md
 ```
 
 ## Estados posibles

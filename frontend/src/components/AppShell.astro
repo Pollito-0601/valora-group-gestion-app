@@ -118,18 +118,28 @@ const locales = [{ code: 'es', label: 'ES' }, { code: 'en', label: 'EN' }, { cod
     const loader = document.querySelector('[data-auth-loader]');
     const locale = document.documentElement.lang || 'es';
     const loginPath = locale === 'es' ? '/login' : `/${locale}/login`;
+    const changePasswordPath = locale === 'es' ? '/cambiar-contrasena' : `/${locale}/cambiar-contrasena`;
     const redirectToLogin = () => {
       try {
-        localStorage.removeItem('token');
-        localStorage.removeItem('valora-role');
+        ['token', 'valora-role', 'valora-user-name', 'valora-user-email', 'valora-requiere-cambio-contrasena']
+          .forEach((key) => sessionStorage.removeItem(key));
+        Object.keys(sessionStorage).filter((key) => key.startsWith('valora_cache_'))
+          .forEach((key) => sessionStorage.removeItem(key));
+        ['token', 'valora-role', 'valora-user-name', 'valora-user-email', 'valora-requiere-cambio-contrasena']
+          .forEach((key) => localStorage.removeItem(key));
       } catch (_) {}
       window.location.replace(loginPath);
     };
 
     try {
-      const token = localStorage.getItem('token');
-      const role = localStorage.getItem('valora-role');
+      const token = sessionStorage.getItem('token');
+      const role = sessionStorage.getItem('valora-role');
+      const requiresPasswordChange = sessionStorage.getItem('valora-requiere-cambio-contrasena') === 'true';
       const validRoles = ['JEFE', 'EMPLEADO', 'CLIENTE'];
+      if (requiresPasswordChange) {
+        window.location.replace(changePasswordPath);
+        return;
+      }
       if (!token || !role || !validRoles.includes(role)) {
         redirectToLogin();
         return;
@@ -162,14 +172,18 @@ const locales = [{ code: 'es', label: 'ES' }, { code: 'en', label: 'EN' }, { cod
 </script>
 <script>
   import { auth } from '../scripts/auth.js';
+  const locale = document.documentElement.lang || 'es';
+  const loginPath = locale === 'es' ? '/login' : `/${locale}/login`;
+  const changePasswordPath = locale === 'es' ? '/cambiar-contrasena' : `/${locale}/cambiar-contrasena`;
   const shell = document.querySelector('[data-app-shell]');
-  if (shell) {
-    if (!auth.getToken()) window.location.href = '/login';
+  if (shell && auth.requiresPasswordChange()) window.location.replace(changePasswordPath);
+  if (shell && !auth.requiresPasswordChange()) {
+    if (!auth.getToken()) window.location.replace(loginPath);
     const role = auth.getRole();
     const roles = ['JEFE', 'EMPLEADO', 'CLIENTE'];
     if (!role || !roles.includes(role)) {
-      localStorage.removeItem('token');
-      window.location.href = '/login';
+      auth.clearSession();
+      window.location.replace(loginPath);
     } else {
       const labels = shell.querySelector('[data-role-pill]');
       const profileName = shell.querySelector('[data-profile-name]');

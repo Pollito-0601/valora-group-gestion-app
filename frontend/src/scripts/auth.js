@@ -14,7 +14,7 @@ async function readResponse(response) {
 }
 
 async function request(path, options = {}) {
-  const token = localStorage.getItem('token');
+  const token = sessionStorage.getItem('token');
   const response = await fetch(`${API_URL}${path}`, {
     ...options,
     headers: {
@@ -24,11 +24,7 @@ async function request(path, options = {}) {
     },
   });
   if (response.status === 401 && path !== '/auth/login') {
-    localStorage.removeItem('token');
-    localStorage.removeItem('valora-role');
-    localStorage.removeItem('valora-user-name');
-    localStorage.removeItem('valora-user-email');
-    clearCache();
+    auth.clearSession();
   }
   return readResponse(response);
 }
@@ -56,6 +52,13 @@ export function clearCache() {
     Object.keys(sessionStorage).forEach((key) => {
       if (key.startsWith('valora_cache_')) sessionStorage.removeItem(key);
     });
+  } catch {}
+}
+
+function clearLegacyAuthStorage() {
+  try {
+    ['token', 'valora-role', 'valora-user-name', 'valora-user-email', 'valora-requiere-cambio-contrasena']
+      .forEach((key) => localStorage.removeItem(key));
   } catch {}
 }
 
@@ -149,15 +152,24 @@ function deriveNameFromEmail(email = '') {
 }
 
 export const auth = {
-  getToken: () => localStorage.getItem('token'),
-  getRole: () => localStorage.getItem('valora-role'),
-  getUserName: () => localStorage.getItem('valora-user-name'),
+  getToken: () => sessionStorage.getItem('token'),
+  getRole: () => sessionStorage.getItem('valora-role'),
+  getUserName: () => sessionStorage.getItem('valora-user-name'),
+  requiresPasswordChange: () => sessionStorage.getItem('valora-requiere-cambio-contrasena') === 'true',
+  clearSession() {
+    try {
+      ['token', 'valora-role', 'valora-user-name', 'valora-user-email', 'valora-requiere-cambio-contrasena']
+        .forEach((key) => sessionStorage.removeItem(key));
+    } catch {}
+    clearLegacyAuthStorage();
+    clearCache();
+  },
   setUserName(name) {
-    if (name) localStorage.setItem('valora-user-name', name);
-    else localStorage.removeItem('valora-user-name');
+    if (name) sessionStorage.setItem('valora-user-name', name);
+    else sessionStorage.removeItem('valora-user-name');
   },
   getUserEmail() {
-    const cached = localStorage.getItem('valora-user-email');
+    const cached = sessionStorage.getItem('valora-user-email');
     if (cached) return cached;
     const claims = parseJwt(this.getToken());
     return claims?.sub || '';
@@ -204,33 +216,35 @@ export const auth = {
     this.setUserName(fallback);
     return { name: fallback, role, email };
   },
-  setSession(token) { localStorage.setItem('token', token); },
+  setSession(token) { sessionStorage.setItem('token', token); },
   async login(correo, contrasena) {
-    localStorage.setItem('valora-user-email', correo);
-    localStorage.removeItem('valora-user-name');
+    this.clearSession();
     const response = await fetch(`${API_URL}/auth/login`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ correo, contrasena }),
     });
     const data = await readResponse(response);
     this.setSession(data.token);
+    sessionStorage.setItem('valora-user-email', correo);
     // Temporary-password accounts may call only the password-change endpoint.
     // Resolve their role only after that required change has completed.
-    if (data.requiereCambioContrasena) return data;
+    if (data.requiereCambioContrasena) {
+      sessionStorage.setItem('valora-requiere-cambio-contrasena', 'true');
+      return data;
+    }
     try {
       data.rol = await this.resolveRole();
       await this.resolveUserProfile().catch(() => {});
     } catch (error) {
-      localStorage.removeItem('token');
-      localStorage.removeItem('valora-user-name');
-      localStorage.removeItem('valora-user-email');
+      this.clearSession();
       throw error;
     }
     return data;
   },
   async resolveRole() {
     const role = await detectRole();
-    localStorage.setItem('valora-role', role);
+    sessionStorage.setItem('valora-role', role);
+    sessionStorage.removeItem('valora-requiere-cambio-contrasena');
     return role;
   },
   async cambiarContrasena(contrasenaActual, nuevaContrasena) {
@@ -247,11 +261,7 @@ export const auth = {
   },
   async logout() {
     try { if (this.getToken()) await api.post('/auth/logout'); } catch { /* Always clear the local session. */ }
-    localStorage.removeItem('token');
-    localStorage.removeItem('valora-role');
-    localStorage.removeItem('valora-user-name');
-    localStorage.removeItem('valora-user-email');
-    clearCache();
+    this.clearSession();
     window.location.href = '/login';
   },
 };

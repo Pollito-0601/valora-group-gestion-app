@@ -15,7 +15,7 @@ La API local usa `http://localhost:8080/api/v1` por defecto. Para otra instancia
 PUBLIC_API_BASE_URL=https://<host-publico-de-la-api>/api/v1
 ```
 
-El host de API de producción debe ser el que publique el despliegue del backend; no está definido en este repositorio. La aplicación usa JWT en el almacenamiento local del navegador.
+El host de API de producción debe ser el que publique el despliegue del backend; no está definido en este repositorio. La aplicación guarda el JWT, el rol y el perfil de la sesión en `sessionStorage`, separados por pestaña; la caché de respuestas de API también es por pestaña. El tema visual se conserva en `localStorage` como preferencia compartida.
 
 ### Construcción y despliegue
 
