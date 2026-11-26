@@ -85,7 +85,7 @@ export const api = {
 
 async function detectRole() {
   // These protected GET routes are the available role signals: CLIENTE can only
-  // read their own projects; only JEFE can list employees.
+  // read their own projects; only JEFE can list users.
   try {
     await api.get('/proyectos/mis-proyectos');
     return 'CLIENTE';
@@ -93,7 +93,7 @@ async function detectRole() {
     if (error.status !== 403) throw error;
   }
   try {
-    await api.get('/empleados');
+    await api.get('/usuarios');
     return 'JEFE';
   } catch (error) {
     if (error.status !== 403) throw error;
@@ -235,6 +235,14 @@ export const auth = {
   async cambiarContrasena(contrasenaActual, nuevaContrasena) {
     if (!this.getToken()) throw new Error('No hay una sesión activa');
     return api.post('/auth/cambiar-contrasena', { contrasenaActual, nuevaContrasena });
+  },
+  async restablecerContrasena(correo) {
+    const response = await fetch(`${API_URL}/auth/restablecer-contrasena`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ correo }),
+    });
+    return readResponse(response);
   },
   async logout() {
     try { if (this.getToken()) await api.post('/auth/logout'); } catch { /* Always clear the local session. */ }
