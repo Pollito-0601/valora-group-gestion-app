@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getLocalizedPath } from '../scripts/i18n.js';
-import { LayoutDashboard, FolderKanban, UsersRound, UserRound, ContactRound, ShieldCheck, KeyRound, Menu, LogOut, Sun, Moon } from 'lucide-astro';
+import { LayoutDashboard, FolderKanban, UsersRound, UserRound, ContactRound, ShieldCheck, Menu, LogOut, Sun, Moon } from 'lucide-astro';
 import { getLocale } from '../scripts/i18n.js';
 
 const { t, locale, view, title, description } = Astro.props;
@@ -9,7 +9,7 @@ const currentLocale = getLocale(locale);
 const roleNames = { JEFE: t.roleAdmin, EMPLEADO: t.roleEmployee, CLIENTE: t.roleClient };
 const paths = {
   dashboard: '/dashboard', projects: '/proyectos', clients: '/clientes', employees: '/empleados',
-  users: '/usuarios', roles: '/roles', permissions: '/permisos', portal: '/mis-proyectos',
+  users: '/usuarios', roles: '/roles', portal: '/mis-proyectos',
 };
 const links = [
   { key: 'dashboard', label: t.dashboard, icon: LayoutDashboard, roles: 'JEFE,EMPLEADO,CLIENTE' },
@@ -19,12 +19,16 @@ const links = [
   { key: 'employees', label: t.employees, icon: UsersRound, roles: 'JEFE' },
   { key: 'users', label: t.users, icon: UserRound, roles: 'JEFE' },
   { key: 'roles', label: t.roles, icon: ShieldCheck, roles: 'JEFE' },
-  { key: 'permissions', label: t.permissions, icon: KeyRound, roles: 'JEFE' },
 ];
 const locales = [{ code: 'es', label: 'ES' }, { code: 'en', label: 'EN' }, { code: 'pt', label: 'PT' }];
 ---
 <BaseLayout title={title}>
-  <div class="app-shell" data-app-shell data-view={view} data-role-jefe={t.roleAdmin} data-role-empleado={t.roleEmployee} data-role-cliente={t.roleClient}>
+  <div class="auth-loader" data-auth-loader role="status" aria-live="polite">
+    <img src="/favicon.svg" alt="Valora Group" width="40" height="40" />
+    <div class="spinner-circle"></div>
+    <span>{t.loading}</span>
+  </div>
+  <div class="app-shell" data-app-shell hidden data-view={view} data-role-jefe={t.roleAdmin} data-role-empleado={t.roleEmployee} data-role-cliente={t.roleClient}>
     <div class="sidebar-backdrop" data-sidebar-backdrop hidden></div>
     <aside class="sidebar" id="app-sidebar" aria-label={t.workspace}>
       <div class="sidebar-top">
@@ -37,7 +41,7 @@ const locales = [{ code: 'es', label: 'ES' }, { code: 'en', label: 'EN' }, { cod
       <div class="nav-section-label">{t.workspace}</div>
       <nav class="app-nav">
         {links.map(({ key, label, icon: Icon, roles }) => (
-          <a href={getLocalizedPath(currentLocale, paths[key])} data-nav-role={roles} aria-current={view === key ? 'page' : undefined}>
+          <a href={getLocalizedPath(currentLocale, paths[key])} data-nav-role={roles} hidden aria-current={view === key ? 'page' : undefined}>
             <span class="nav-icon"><Icon size={17} strokeWidth={1.8} /></span><span>{label}</span>
           </a>
         ))}
@@ -77,19 +81,19 @@ const locales = [{ code: 'es', label: 'ES' }, { code: 'en', label: 'EN' }, { cod
         <slot />
       </main>
       <nav class="mobile-bottom-nav" aria-label={t.workspace}>
-        <a href={getLocalizedPath(currentLocale, paths.dashboard)} class="bottom-nav-item" aria-current={view === 'dashboard' ? 'page' : undefined} data-nav-role="JEFE,EMPLEADO,CLIENTE">
+        <a href={getLocalizedPath(currentLocale, paths.dashboard)} class="bottom-nav-item" aria-current={view === 'dashboard' ? 'page' : undefined} data-nav-role="JEFE,EMPLEADO,CLIENTE" hidden>
           <LayoutDashboard size={20} />
           <span>{t.dashboard}</span>
         </a>
-        <a href={getLocalizedPath(currentLocale, paths.projects)} class="bottom-nav-item" aria-current={view === 'projects' ? 'page' : undefined} data-nav-role="JEFE,EMPLEADO">
+        <a href={getLocalizedPath(currentLocale, paths.projects)} class="bottom-nav-item" aria-current={view === 'projects' ? 'page' : undefined} data-nav-role="JEFE,EMPLEADO" hidden>
           <FolderKanban size={20} />
           <span>{t.projects}</span>
         </a>
-        <a href={getLocalizedPath(currentLocale, paths.clients)} class="bottom-nav-item" aria-current={view === 'clients' ? 'page' : undefined} data-nav-role="JEFE,EMPLEADO">
+        <a href={getLocalizedPath(currentLocale, paths.clients)} class="bottom-nav-item" aria-current={view === 'clients' ? 'page' : undefined} data-nav-role="JEFE,EMPLEADO" hidden>
           <ContactRound size={20} />
           <span>{t.clients}</span>
         </a>
-        <a href={getLocalizedPath(currentLocale, paths.portal)} class="bottom-nav-item" aria-current={view === 'portal' ? 'page' : undefined} data-nav-role="CLIENTE">
+        <a href={getLocalizedPath(currentLocale, paths.portal)} class="bottom-nav-item" aria-current={view === 'portal' ? 'page' : undefined} data-nav-role="CLIENTE" hidden>
           <FolderKanban size={20} />
           <span>{t.portal}</span>
         </a>
@@ -108,6 +112,54 @@ const locales = [{ code: 'es', label: 'ES' }, { code: 'en', label: 'EN' }, { cod
     <div class="toast" role="status" aria-live="polite" data-toast hidden></div>
   </div>
 </BaseLayout>
+<script is:inline>
+  (function () {
+    const shell = document.querySelector('[data-app-shell]');
+    const loader = document.querySelector('[data-auth-loader]');
+    const locale = document.documentElement.lang || 'es';
+    const loginPath = locale === 'es' ? '/login' : `/${locale}/login`;
+    const redirectToLogin = () => {
+      try {
+        localStorage.removeItem('token');
+        localStorage.removeItem('valora-role');
+      } catch (_) {}
+      window.location.replace(loginPath);
+    };
+
+    try {
+      const token = localStorage.getItem('token');
+      const role = localStorage.getItem('valora-role');
+      const validRoles = ['JEFE', 'EMPLEADO', 'CLIENTE'];
+      if (!token || !role || !validRoles.includes(role)) {
+        redirectToLogin();
+        return;
+      }
+
+      const parts = token.split('.');
+      if (parts.length !== 3) {
+        redirectToLogin();
+        return;
+      }
+      const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+      const payload = JSON.parse(atob(base64));
+      if (payload?.exp && payload.exp * 1000 <= Date.now()) {
+        redirectToLogin();
+        return;
+      }
+
+      if (shell) {
+        shell.querySelectorAll('[data-nav-role]').forEach((el) => {
+          const allowed = (el.getAttribute('data-nav-role') || '').split(',');
+          el.toggleAttribute('hidden', !allowed.includes(role));
+        });
+        shell.hidden = false;
+      }
+      if (loader) loader.hidden = true;
+    } catch (_) {
+      redirectToLogin();
+    }
+  })();
+</script>
 <script>
   import { auth } from '../scripts/auth.js';
   const shell = document.querySelector('[data-app-shell]');

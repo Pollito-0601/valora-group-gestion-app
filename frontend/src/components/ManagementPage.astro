@@ -2,10 +2,10 @@
 import AppShell from './AppShell.astro';
 import { Activity, CheckCircle2, UsersRound, ContactRound, TrendingUp, Calendar, Search } from 'lucide-astro';
 const { t, locale, view } = Astro.props;
-const titles = { dashboard: t.dashboard, projects: t.projects, clients: t.clients, employees: t.employees, users: t.users, roles: t.roles, permissions: t.permissions, portal: t.myProjects };
+const titles = { dashboard: t.dashboard, projects: t.projects, clients: t.clients, employees: t.employees, users: t.users, roles: t.roles, portal: t.myProjects };
 const descriptions = {
   dashboard: t.welcomeSubtitle, projects: t.projects, clients: t.clients, employees: t.employees,
-  users: t.users, roles: t.roles, permissions: t.permissions, portal: t.noProjects,
+  users: t.users, roles: t.roles, portal: t.noProjects,
 };
 ---
 <AppShell t={t} locale={locale} view={view} title={titles[view]} description={descriptions[view]}>
@@ -22,12 +22,12 @@ const descriptions = {
           <div class="metric-value" data-metric="completedProjects"><span class="skeleton skeleton-pill"></span></div>
           <div class="metric-foot">{t.overview}</div>
         </article>
-        <article class="metric-card" data-metric-card="clientsCount" data-nav-role="JEFE,EMPLEADO">
+        <article class="metric-card" data-metric-card="clientsCount" data-nav-role="JEFE,EMPLEADO" hidden>
           <div class="metric-top"><span>{t.clientsCount}</span><span class="metric-icon" aria-hidden="true"><ContactRound size={18} /></span></div>
           <div class="metric-value" data-metric="clientsCount"><span class="skeleton skeleton-pill"></span></div>
           <div class="metric-foot">{t.overview}</div>
         </article>
-        <article class="metric-card" data-metric-card="teamCount" data-nav-role="JEFE,EMPLEADO">
+        <article class="metric-card" data-metric-card="teamCount" data-nav-role="JEFE,EMPLEADO" hidden>
           <div class="metric-top"><span>{t.teamCount}</span><span class="metric-icon" aria-hidden="true"><UsersRound size={18} /></span></div>
           <div class="metric-value" data-metric="teamCount"><span class="skeleton skeleton-pill"></span></div>
           <div class="metric-foot">{t.overview}</div>
