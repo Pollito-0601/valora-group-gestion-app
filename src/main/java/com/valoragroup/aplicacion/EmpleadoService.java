@@ -1,8 +1,10 @@
 package com.valoragroup.aplicacion;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.ArrayList;
 import java.util.UUID;
 
 import com.valoragroup.presentacion.dto.EmpleadoRequest;
@@ -10,22 +12,29 @@ import com.valoragroup.presentacion.dto.EmpleadoResponse;
 import com.valoragroup.infraestructura.persistencia.EmpleadoRepository;
 import com.valoragroup.infraestructura.persistencia.UsuarioRepository;
 import com.valoragroup.infraestructura.persistencia.ClienteRepository;
+import com.valoragroup.infraestructura.persistencia.RolRepository;
 import com.valoragroup.dominio.enums.EstadoUsuario;
 import com.valoragroup.dominio.Empleado;
 import com.valoragroup.dominio.Usuario;
+import com.valoragroup.presentacion.dto.AsignarRolesRequest;
 
 @Service 
 public class EmpleadoService {
     private final EmpleadoRepository empleadoRepository;
     private final UsuarioRepository usuarioRepository;
     private final ClienteRepository clienteRepository;
+    private final UsuarioService usuarioService;
+    private final RolRepository rolRepository;
 
-    public EmpleadoService(EmpleadoRepository empleadoRepository, UsuarioRepository usuarioRepository, ClienteRepository clienteRepository) {
+    public EmpleadoService(EmpleadoRepository empleadoRepository, UsuarioRepository usuarioRepository, ClienteRepository clienteRepository, UsuarioService usuarioService, RolRepository rolRepository) {
         this.empleadoRepository = empleadoRepository;
         this.usuarioRepository = usuarioRepository;
         this.clienteRepository = clienteRepository;
+        this.usuarioService = usuarioService;
+        this.rolRepository = rolRepository;
     }
 
+    @Transactional
     public EmpleadoResponse crear(EmpleadoRequest request){
         if (clienteRepository.existsByUsuarioId(request.idUsuario())) {
             throw new OperacionInvalidaException("El usuario con ID " + request.idUsuario() + " ya esta relacionado a un cliente.");
@@ -36,6 +45,7 @@ public class EmpleadoService {
 
         Empleado empleado = new Empleado(usuario, request.puesto(), request.fechaContratacion());
         empleado.setTelefono(request.telefono());
+        usuarioService.asignarRoles(usuario.getId(), new AsignarRolesRequest(new ArrayList<UUID>(List.of(rolRepository.findByNombre("EMPLEADO").orElseThrow(() -> new RecursoNoEncontradoException("Es imposible asignar el rol EMPLEADO ya que no existe.")).getId()))));
 
         Empleado guardado = empleadoRepository.save(empleado);
 
