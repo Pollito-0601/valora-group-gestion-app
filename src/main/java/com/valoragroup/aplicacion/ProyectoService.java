@@ -63,6 +63,7 @@ public class ProyectoService {
 
         Proyecto proyecto = new Proyecto(cliente, empleadoResponsable, request.nombre(), request.fechaInicio());
         proyecto.setDescripcion(request.descripcion());
+        proyecto.setDireccion(request.direccion());
         proyecto.setFechaFinEstimada(request.fechaFinEstimada());
         proyecto.setFechaFinReal(request.fechaFinReal());
 
@@ -87,7 +88,7 @@ public class ProyectoService {
 
     public ProyectoClienteResponse buscarMiProyectoPorId(UUID id) {
         ProyectoResponse general = buscarPorId(id);
-        return new ProyectoClienteResponse(general.id(), general.nombre(), general.descripcion(), general.estado(), general.porcentajeProgreso(), general.fechaInicio(), general.fechaFinEstimada(), general.fechaFinReal());
+        return new ProyectoClienteResponse(general.id(), general.nombre(), general.descripcion(), general.direccion(), general.estado(), general.porcentajeProgreso(), general.fechaInicio(), general.fechaFinEstimada(), general.fechaFinReal());
     }
 
     @Transactional
@@ -186,7 +187,7 @@ public class ProyectoService {
 
         return proyectoRepository.findByClienteId(cliente.getId())
                 .stream()
-                .map(p -> new ProyectoClienteResponse(p.getId(), p.getNombre(), p.getDescripcion(), p.getEstado(), p.getPorcentajeProgreso(), p.getFechaInicio(), p.getFechaFinEstimada(), p.getFechaFinReal()))
+                .map(p -> new ProyectoClienteResponse(p.getId(), p.getNombre(), p.getDescripcion(), p.getDireccion(), p.getEstado(), p.getPorcentajeProgreso(), p.getFechaInicio(), p.getFechaFinEstimada(), p.getFechaFinReal()))
                 .toList();
     }
 
@@ -215,6 +216,7 @@ public class ProyectoService {
 
         proyecto.setNombre(request.nombre());
         proyecto.setDescripcion(request.descripcion());
+        proyecto.setDireccion(request.direccion());
         proyecto.setEmpleadoResponsable(empleadoResponsable);
         proyecto.setFechaInicio(request.fechaInicio());
         proyecto.setFechaFinEstimada(request.fechaFinEstimada());
@@ -225,6 +227,6 @@ public class ProyectoService {
     }
 
     private ProyectoResponse mapearProyectoResponse(Proyecto p){
-        return new ProyectoResponse(p.getId(), p.getNombre(), p.getDescripcion(), p.getCliente().getId(), p.getCliente().getNombre(), p.getEmpleadoResponsable().getId(), p.getEmpleadoResponsable().getUsuario().getNombre(), p.getEstado(), p.getPorcentajeProgreso(), p.getFechaInicio(), p.getFechaFinEstimada(), p.getFechaFinReal(), p.getFechaCreacion(), p.getFechaActualizacion());
+        return new ProyectoResponse(p.getId(), p.getNombre(), p.getDescripcion(), p.getDireccion(), p.getCliente().getId(), p.getCliente().getNombre(), p.getEmpleadoResponsable().getId(), p.getEmpleadoResponsable().getUsuario().getNombre(), p.getEstado(), p.getPorcentajeProgreso(), p.getFechaInicio(), p.getFechaFinEstimada(), p.getFechaFinReal(), p.getFechaCreacion(), p.getFechaActualizacion());
     }
 }
