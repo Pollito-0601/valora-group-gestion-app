@@ -311,9 +311,9 @@ html.dark .theme-toggle .icon-moon, [data-theme="dark"] .theme-toggle .icon-moon
   .sidebar.open { transform: translateX(0); }
   .main-area { margin-left: 0; }
   .topbar { height: 62px; padding: 0 16px; }
-  .topbar-left { flex: 1; min-width: 0; }
-  .crumb-current { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .mobile-header-logo { display: block; flex: none; width: 30px; height: 30px; margin-left: auto; object-fit: contain; }
+  .topbar-left { flex: 1; min-width: 0; gap: 8px; }
+  .crumb-current { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mobile-header-logo { display: block; flex: none; width: 30px; height: 30px; object-fit: contain; }
   .mobile-menu { display: grid; }
   .page-content { padding: 20px 16px calc(80px + env(safe-area-inset-bottom)); }
   .sidebar-close { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 8px; margin-right: 8px; }
